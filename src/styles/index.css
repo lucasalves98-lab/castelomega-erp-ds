@@ -1,0 +1,18 @@
+/*
+ * CastelOmega DS v2 · punto de entrada de estilos.
+ * El orden de capas es contractual (CLAUDE.md §1): no se reordena.
+ */
+@layer co-tokens, co-legacy, co-base, co-components, co-utilities;
+
+/* Tipografía (Fases 1–2 vía Fontsource; Fase 3 → .woff2 locales en assets/fonts) */
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
+@import "./01-primitives.css";
+@import "./02-semantic.css";
+@import "./03-legacy-bridge.css";
+@import "./04-base.css";

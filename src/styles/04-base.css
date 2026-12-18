@@ -1,0 +1,56 @@
+/*
+ * 04-base.css · capa co-base
+ * Base mínima. Sin resets agresivos: todo va en :where() (especificidad 0)
+ * y en capa, así que cualquier estilo sin capa del ERP anfitrión gana.
+ */
+@layer co-base {
+  :where(html) {
+    font: var(--co-text-body);
+    font-feature-settings: var(--co-font-features-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--co-fg-primary);
+    background-color: var(--co-bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  /* Un subárbol con su propio tema recupera su color de texto. */
+  :where([data-theme]) {
+    color: var(--co-fg-primary);
+  }
+
+  /* Los controles nativos usan `fieldtext` del UA (#000 en claro): heredan
+     color y fuente del DS para no pintar negro puro (DESIGN.md §3.1). */
+  :where(button, input, select, textarea) {
+    color: inherit;
+    font: inherit;
+  }
+
+  /* Toda cifra en numerales tabulares (DESIGN.md §7). */
+  :where(table, td, th, output, data, time, input, select, textarea) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-family: var(--co-font-mono);
+    font-feature-settings: normal;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  /* Enlaces en azul acero, nunca rojos (DESIGN.md §3.3). */
+  :where(a:any-link) {
+    color: var(--co-fg-link);
+    text-underline-offset: 2px;
+  }
+
+  /* Anillo de foco: uno de los cuatro usos permitidos del rojo de marca. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  :where(:focus:not(:focus-visible)) {
+    outline: none;
+  }
+}

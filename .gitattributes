@@ -1,0 +1,4 @@
+# El lanzador de Windows se empaqueta tal cual: sin conversión de finales de línea.
+scripts/windows/*.ps1 -text
+scripts/windows/*.bat -text
+scripts/windows/*.txt -text

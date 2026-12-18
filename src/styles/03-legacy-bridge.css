@@ -1,0 +1,116 @@
+/*
+ * 03-legacy-bridge.css · capa co-legacy
+ * Mapeo 1:1 de TODAS las variables CSS de CastelOmega v1 a tokens v2.
+ * Fuente: src/tokens/legacy-map.ts · validado por tests/legacy-bridge.test.ts
+ * contra la instantánea de v1 en tests/fixtures/v1-tokens.css.
+ *
+ * Se declara en :root y en cada [data-theme] para que un subárbol con otro
+ * tema (p. ej. un panel oscuro dentro de una página clara) vuelva a resolver
+ * los alias con SUS valores y no herede los ya resueltos del tema exterior.
+ */
+@layer co-legacy {
+  :root,
+  [data-theme] {
+    /* primitivas */
+    --red: var(--co-brand);
+    --red-deep: var(--co-brand-hover);
+    --logo-red: var(--co-logo-red);
+    --graphite: var(--co-logo-graphite);
+    --black: var(--co-gray-950); /* v1 era #000000 (prohibido): pasa a grafito. */
+    --paper: var(--co-gray-50);
+    --white: var(--co-on-brand); /* Nunca #ffffff puro como texto. */
+
+    /* superficies */
+    --bg: var(--co-bg-canvas);
+    --surface: var(--co-bg-surface);
+    --surface-2: var(--co-bg-subtle);
+    --surface-inverse: var(--co-bg-inverse);
+    --line: var(--co-border-default);
+    --line-control: var(--co-border-control);
+    --overlay: var(--co-scrim);
+
+    /* texto */
+    --ink: var(--co-fg-primary);
+    --ink-muted: var(--co-fg-secondary);
+    --ink-subtle: var(--co-fg-muted);
+    --ink-inverse: var(--co-fg-inverse);
+
+    /* marca */
+    --brand: var(--co-brand);
+    --brand-strong: var(--co-brand-hover);
+    --on-brand: var(--co-on-brand);
+    --brand-text: var(--co-fg-link); /* Erradica los enlaces rojos: pasa a azul acero. */
+    --brand-soft: var(--co-brand-soft);
+    --focus: var(--co-focus);
+
+    /* estado */
+    --success: var(--co-success-fg);
+    --success-soft: var(--co-success-bg);
+    --warning: var(--co-warning-fg);
+    --warning-soft: var(--co-warning-bg);
+    --danger: var(--co-danger-fg);
+    --danger-soft: var(--co-danger-bg);
+    --info: var(--co-info-fg);
+    --info-soft: var(--co-info-bg);
+
+    /* data-viz */
+    --data-1: var(--co-data-1); /* v1 era rojo de marca: el destacado pasa a --co-data-highlight. */
+    --data-2: var(--co-data-2);
+    --data-3: var(--co-data-3);
+    --data-4: var(--co-data-4);
+    --data-5: var(--co-data-5);
+    --data-muted: var(--co-data-muted);
+
+    /* elevación */
+    --shadow-glow: var(--co-shadow-none); /* Halo rojo prohibido: se anula. */
+    --shadow-sm: var(--co-shadow-md);
+    --shadow-lg: var(--co-shadow-lg);
+
+    /* espaciado */
+    --space-1: var(--co-space-1);
+    --space-2: var(--co-space-2);
+    --space-3: var(--co-space-3);
+    --space-4: var(--co-space-4);
+    --space-5: var(--co-space-5);
+    --space-6: var(--co-space-6);
+    --space-8: var(--co-space-8);
+    --space-10: var(--co-space-10);
+    --space-12: var(--co-space-12);
+    --space-16: var(--co-space-16);
+    --space-24: var(--co-space-24);
+
+    /* radios */
+    --radius-none: var(--co-radius-sm); /* v1 era cuadrado (0): lo funcional pasa al micro-radio de 4px. */
+    --radius-sm: var(--co-radius-xs);
+    --radius-full: var(--co-radius-full);
+
+    /* dimensiones */
+    --control-sm: var(--co-control-sm); /* 32 → 28px. */
+    --control-md: var(--co-control-md); /* 40 → 32px. */
+    --control-lg: var(--co-control-lg); /* 56 → 36px. */
+    --icon-tile: var(--co-control-sm); /* Tesela roja de 64px prohibida: queda en 28px. */
+    --container: var(--co-container-max); /* 1280px → fluido hasta 2200px. */
+
+    /* tipografía */
+    --font-display: var(--co-font-display);
+    --font-body: var(--co-font-body); /* Mulish → Inter. */
+    --font-mono: var(--co-font-mono); /* Mono del sistema → JetBrains Mono. */
+    --text-display-xl: var(--co-text-page-title); /* Escala de marketing (70px) colapsa al título de página ERP. */
+    --text-display-lg: var(--co-text-page-title);
+    --text-heading-1: var(--co-text-page-title);
+    --text-heading-2: var(--co-text-page-title);
+    --text-heading-3: var(--co-text-section-title);
+    --text-heading-4: var(--co-text-section-title);
+    --text-eyebrow: var(--co-text-micro-label);
+    --text-label: var(--co-text-control);
+    --text-label-sm: var(--co-text-micro-label);
+    --text-button: var(--co-text-control);
+    --text-kpi: var(--co-text-kpi);
+    --text-lead: var(--co-text-body);
+    --text-body: var(--co-text-body);
+    --text-body-strong: var(--co-text-body-strong);
+    --text-body-sm: var(--co-text-table);
+    --text-caption: var(--co-text-table);
+    --text-mono: var(--co-text-mono);
+  }
+}

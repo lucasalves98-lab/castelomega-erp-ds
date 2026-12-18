@@ -1,0 +1,195 @@
+/*
+ * 01-primitives.css · capa co-tokens
+ * Primitivas crudas de CastelOmega DS v2. Invariantes de tema.
+ * Ningún componente consume estas variables directamente: pasan por
+ * 02-semantic.css. Todas las escalas OKLCH están dentro del gamut sRGB
+ * (lo comprueba tests/tokens.test.ts).
+ */
+@layer co-tokens {
+  :root {
+    /* Colores oficiales del isotipo (solo para Logo; nunca en UI). */
+    --co-logo-red: #e51b24;
+    --co-logo-graphite: #454344;
+
+    /* Neutros grafito · H 260° */
+    --co-gray-50: oklch(0.975 0.003 260);
+    --co-gray-100: oklch(0.955 0.003 260);
+    --co-gray-200: oklch(0.915 0.004 260);
+    --co-gray-300: oklch(0.860 0.005 260);
+    --co-gray-400: oklch(0.700 0.007 260);
+    --co-gray-500: oklch(0.555 0.009 260);
+    --co-gray-600: oklch(0.440 0.010 260);
+    --co-gray-700: oklch(0.330 0.010 260);
+    --co-gray-800: oklch(0.255 0.010 260);
+    --co-gray-900: oklch(0.205 0.009 260);
+    --co-gray-950: oklch(0.170 0.008 260);
+
+    /* Rojo CastelOmega (marca). Solo isotipo, CTA primario único, indicador activo de 2px y foco. · H 25° */
+    --co-red-50: oklch(0.970 0.014 25);
+    --co-red-100: oklch(0.935 0.032 25);
+    --co-red-200: oklch(0.880 0.063 25);
+    --co-red-300: oklch(0.810 0.107 25);
+    --co-red-400: oklch(0.720 0.174 25);
+    --co-red-500: oklch(0.630 0.220 25);
+    --co-red-600: oklch(0.555 0.220 25);
+    --co-red-700: oklch(0.480 0.194 25);
+    --co-red-800: oklch(0.400 0.162 25);
+    --co-red-900: oklch(0.320 0.129 25);
+    --co-red-950: oklch(0.260 0.105 25);
+
+    /* Rojo de error. Nunca como marca; siempre con icono + verbo. · H 18° */
+    --co-danger-50: oklch(0.970 0.014 18);
+    --co-danger-100: oklch(0.935 0.032 18);
+    --co-danger-200: oklch(0.880 0.063 18);
+    --co-danger-300: oklch(0.810 0.108 18);
+    --co-danger-400: oklch(0.720 0.170 18);
+    --co-danger-500: oklch(0.630 0.200 18);
+    --co-danger-600: oklch(0.555 0.200 18);
+    --co-danger-700: oklch(0.480 0.184 18);
+    --co-danger-800: oklch(0.400 0.160 18);
+    --co-danger-900: oklch(0.320 0.128 18);
+    --co-danger-950: oklch(0.260 0.100 18);
+
+    /* Ámbar (warning, ocre de data viz). · H 75° */
+    --co-amber-50: oklch(0.970 0.019 75);
+    --co-amber-100: oklch(0.935 0.040 75);
+    --co-amber-200: oklch(0.880 0.072 75);
+    --co-amber-300: oklch(0.810 0.104 75);
+    --co-amber-400: oklch(0.720 0.136 75);
+    --co-amber-500: oklch(0.630 0.132 75);
+    --co-amber-600: oklch(0.555 0.117 75);
+    --co-amber-700: oklch(0.480 0.101 75);
+    --co-amber-800: oklch(0.400 0.084 75);
+    --co-amber-900: oklch(0.320 0.067 75);
+    --co-amber-950: oklch(0.260 0.054 75);
+
+    /* Verde azulado (success, data viz). · H 162° */
+    --co-teal-50: oklch(0.970 0.016 162);
+    --co-teal-100: oklch(0.935 0.035 162);
+    --co-teal-200: oklch(0.880 0.063 162);
+    --co-teal-300: oklch(0.810 0.091 162);
+    --co-teal-400: oklch(0.720 0.119 162);
+    --co-teal-500: oklch(0.630 0.138 162);
+    --co-teal-600: oklch(0.555 0.121 162);
+    --co-teal-700: oklch(0.480 0.105 162);
+    --co-teal-800: oklch(0.400 0.087 162);
+    --co-teal-900: oklch(0.320 0.070 162);
+    --co-teal-950: oklch(0.260 0.057 162);
+
+    /* Azul acero (info, enlaces, data viz). · H 248° */
+    --co-blue-50: oklch(0.970 0.014 248);
+    --co-blue-100: oklch(0.935 0.032 248);
+    --co-blue-200: oklch(0.880 0.061 248);
+    --co-blue-300: oklch(0.810 0.100 248);
+    --co-blue-400: oklch(0.720 0.136 248);
+    --co-blue-500: oklch(0.630 0.160 248);
+    --co-blue-600: oklch(0.555 0.149 248);
+    --co-blue-700: oklch(0.480 0.129 248);
+    --co-blue-800: oklch(0.400 0.107 248);
+    --co-blue-900: oklch(0.320 0.086 248);
+    --co-blue-950: oklch(0.260 0.069 248);
+
+    /* Violeta (data viz). · H 285° */
+    --co-violet-50: oklch(0.970 0.014 285);
+    --co-violet-100: oklch(0.935 0.032 285);
+    --co-violet-200: oklch(0.880 0.060 285);
+    --co-violet-300: oklch(0.810 0.099 285);
+    --co-violet-400: oklch(0.720 0.151 285);
+    --co-violet-500: oklch(0.630 0.180 285);
+    --co-violet-600: oklch(0.555 0.180 285);
+    --co-violet-700: oklch(0.480 0.165 285);
+    --co-violet-800: oklch(0.400 0.144 285);
+    --co-violet-900: oklch(0.320 0.117 285);
+    --co-violet-950: oklch(0.260 0.090 285);
+
+    /* Magenta técnico (data viz). · H 340° */
+    --co-magenta-50: oklch(0.970 0.019 340);
+    --co-magenta-100: oklch(0.935 0.044 340);
+    --co-magenta-200: oklch(0.880 0.081 340);
+    --co-magenta-300: oklch(0.810 0.117 340);
+    --co-magenta-400: oklch(0.720 0.153 340);
+    --co-magenta-500: oklch(0.630 0.180 340);
+    --co-magenta-600: oklch(0.555 0.180 340);
+    --co-magenta-700: oklch(0.480 0.165 340);
+    --co-magenta-800: oklch(0.400 0.144 340);
+    --co-magenta-900: oklch(0.320 0.117 340);
+    --co-magenta-950: oklch(0.260 0.090 340);
+
+
+    /* Espaciado · rejilla de 4px (mismos pasos que v1 + medios pasos) */
+    --co-space-0: 0px;
+    --co-space-0-5: 2px;
+    --co-space-1: 4px;
+    --co-space-1-5: 6px;
+    --co-space-2: 8px;
+    --co-space-3: 12px;
+    --co-space-4: 16px;
+    --co-space-5: 20px;
+    --co-space-6: 24px;
+    --co-space-8: 32px;
+    --co-space-10: 40px;
+    --co-space-12: 48px;
+    --co-space-16: 64px;
+    --co-space-24: 96px;
+
+    /* Micro-radios (DESIGN.md §8.1) */
+    --co-radius-xs: 3px;
+    --co-radius-sm: 4px;
+    --co-radius-md: 6px;
+    --co-radius-lg: 8px;
+    --co-radius-full: 9999px;
+
+    /* Tipografía (DESIGN.md §7) */
+    --co-font-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+    --co-font-body: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --co-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --co-font-features-body: "cv02", "cv03", "cv04", "cv11";
+    --co-weight-regular: 400;
+    --co-weight-medium: 500;
+    --co-weight-semibold: 600;
+
+    /* Alturas fijas (DESIGN.md §8.2) */
+    --co-control-sm: 28px;
+    --co-control-md: 32px;
+    --co-control-lg: 36px;
+    --co-h-topbar: 48px;
+    --co-h-workspacebar: 34px;
+    --co-h-stepper: 26px;
+    --co-indicator: 2px;
+
+    /* Layout fluido hasta 2200px (DESIGN.md §9) */
+    --co-container-max: 2200px;
+
+    /* Iconografía (DESIGN.md §8.4) */
+    --co-icon-dense: 14px;
+    --co-icon-card: 15px;
+    --co-icon-ui: 16px;
+
+    /* Capas de apilado de portales.
+       Drawer, Dialog y CommandPalette comparten nivel: entre ellos manda el
+       orden del portal en el DOM (el último abierto queda encima), así un
+       Dialog abierto desde un Drawer lo tapa y viceversa.
+       Lo flotante (menús, popover, select, combobox) va por encima de lo
+       modal para poder abrirse dentro de un Dialog. */
+    --co-z-base: 0;
+    --co-z-sticky: 100;
+    --co-z-drawer: 1000;
+    --co-z-dialog: 1000;
+    --co-z-command: 1000;
+    --co-z-popover: 1100;
+    --co-z-toast: 1200;
+    --co-z-tooltip: 1300;
+
+    /* Movimiento */
+    --co-duration-fast: 120ms;
+    --co-duration-base: 180ms;
+    --co-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --co-duration-fast: 0ms;
+      --co-duration-base: 0ms;
+    }
+  }
+}

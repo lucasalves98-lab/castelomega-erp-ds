@@ -1,0 +1,32 @@
+﻿CastelOmega DS v2 · Kitchen Sink (preview portable)
+====================================================
+
+Cómo abrirlo
+------------
+1. Descomprime el ZIP completo en cualquier carpeta (no lo abras desde
+   dentro del ZIP).
+2. Haz doble clic en «abrir-preview.bat».
+3. Se abre una ventana de consola y el navegador en http://localhost:8173/
+   (o el siguiente puerto libre hasta el 8199).
+4. Para cerrarlo, cierra la ventana de consola.
+
+No instala nada ni necesita permisos de administrador: usa PowerShell y el
+servidor HTTP que ya trae Windows, y solo escucha en este equipo (localhost).
+
+Qué contiene
+------------
+- dist\               La galería compilada (HTML, JS, CSS y fuentes).
+- abrir-preview.bat   Lanzador de doble clic.
+- abrir-preview.ps1   Servidor local mínimo (HttpListener).
+- LEEME.txt           Este archivo.
+
+Si no se abre
+-------------
+- «La ejecución de scripts está deshabilitada»: tu empresa bloquea
+  PowerShell por directiva de grupo. El .bat ya pide «-ExecutionPolicy
+  Bypass», pero una directiva de grupo tiene prioridad. Pide a Sistemas que
+  lo permita o abre la preview desde otro equipo.
+- El navegador no arranca solo: copia en él la dirección que muestra la
+  ventana de consola.
+- Abrir dist\index.html con doble clic NO funciona: los navegadores
+  bloquean los módulos JavaScript servidos desde file://. Usa siempre el .bat.
