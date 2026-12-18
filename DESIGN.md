@@ -54,6 +54,7 @@ Módulos cubiertos:
 | `--co-bg-surface` | `oklch(1 0 0)` |
 | `--co-bg-subtle` | `oklch(0.943 0.004 255)` |
 | `--co-bg-elevated` | `oklch(1 0 0)` |
+| `--co-bg-overlay` | `oklch(1 0 0)` |
 | `--co-bg-inverse` | `oklch(0.205 0.008 260)` |
 
 ### 4.2 Texto
@@ -121,6 +122,7 @@ Módulos cubiertos:
 | `--co-fg-secondary` | `oklch(0.735 0.008 260)` |
 | `--co-fg-muted` | `oklch(0.585 0.008 260)` |
 | `--co-fg-disabled` | `oklch(0.450 0.007 260)` |
+| `--co-fg-inverse` | `oklch(0.955 0.003 260)` |
 | `--co-fg-link` | `oklch(0.740 0.110 245)` |
 
 ### 5.3 Bordes
@@ -139,6 +141,7 @@ Módulos cubiertos:
 | `--co-brand-hover` | `oklch(0.610 0.200 25)` |
 | `--co-brand-soft` | `oklch(0.560 0.195 25 / 0.14)` |
 | `--co-brand-fg` | `oklch(0.710 0.155 25)` |
+| `--co-on-brand` | `oklch(0.990 0 0)` |
 | `--co-focus` | `oklch(0.660 0.180 25)` |
 | `--co-scrim` | `oklch(0.100 0.008 260 / 0.68)` |
 
@@ -151,17 +154,17 @@ Módulos cubiertos:
 | `danger` | `oklch(0.73 0.15 18)` | `oklch(0.73 0.15 18 / 0.11)` | `oklch(0.73 0.15 18 / 0.26)` |
 | `info` | `oklch(0.75 0.11 245)` | `oklch(0.75 0.11 245 / 0.11)` | `oklch(0.75 0.11 245 / 0.24)` |
 
-### 5.6 Asimetrías entre temas (pendientes de decisión en Fase 1)
+### 5.6 Paridad entre temas (resuelta en Fase 1)
 
-La especificación no define estos tokens en uno de los dos temas. Se dejan anotados para que nadie los invente en silencio:
+Las tres asimetrías anotadas en Fase 0 quedan cerradas con valor **declarado explícitamente en ambos temas** (sin herencia implícita entre `[data-theme="light"]` y `[data-theme="dark"]`):
 
 | Token | Light | Dark |
 |---|---|---|
-| `--co-bg-overlay` | no definido | `oklch(0.288 0.011 260)` |
-| `--co-fg-inverse` | `oklch(0.955 0.003 260)` | no definido |
-| `--co-on-brand` | `oklch(0.990 0 0)` | no definido |
+| `--co-bg-overlay` | `oklch(1 0 0)` | `oklch(0.288 0.011 260)` |
+| `--co-fg-inverse` | `oklch(0.955 0.003 260)` | `oklch(0.955 0.003 260)` |
+| `--co-on-brand` | `oklch(0.990 0 0)` | `oklch(0.990 0 0)` |
 
-Decisión a tomar en Fase 1: heredar el valor del otro tema o definir uno propio. Hasta entonces, el CSS no debe consumir estos tokens en el tema donde faltan.
+Regla permanente: todo token `--co-*` que dependa del tema se declara en los dos bloques. Un test de Vitest falla si un tema declara un token que el otro no tiene.
 
 ---
 
@@ -172,7 +175,41 @@ Decisión a tomar en Fase 1: heredar el valor del otro tema o definir uno propio
 - Restricciones:
   - Ninguna serie usa el rojo de marca (`H 25°`) ni el rojo `danger` (`H 18°`): el rojo en gráficos solo aparece como semántico de alerta.
   - Cada serie debe distinguirse en deuteranopia, protanopia y tritanopia, y contra `--co-bg-surface` en ambos temas.
-- **Valores:** pendientes. Se fijan en Fase 1 junto con su validación CVD automática; no se aceptan valores sin esa validación.
+- `--co-brand` no es una serie: solo se usa como `--co-data-highlight` para **un** elemento puntual destacado (la barra o el punto del que habla el gráfico); el resto de series pasa entonces a `--co-data-muted`.
+
+### 6.1 Valores (orden fijo: azul acero → verde azulado → ocre → violeta → magenta técnico)
+
+El orden no se reasigna al filtrar: el color sigue a la entidad, no a su posición.
+
+| Token | Light (sobre `oklch(1 0 0)`) | Dark (sobre `oklch(0.218 0.009 260)`) |
+|---|---|---|
+| `--co-data-1` | `oklch(0.600 0.150 250)` | `oklch(0.545 0.150 255)` |
+| `--co-data-2` | `oklch(0.520 0.115 160)` | `oklch(0.700 0.155 161)` |
+| `--co-data-3` | `oklch(0.665 0.140 72)` | `oklch(0.680 0.140 76)` |
+| `--co-data-4` | `oklch(0.445 0.160 288)` | `oklch(0.700 0.164 285)` |
+| `--co-data-5` | `oklch(0.565 0.140 334)` | `oklch(0.535 0.155 333)` |
+| `--co-data-muted` | `oklch(0.660 0.012 260)` | `oklch(0.612 0.012 260)` |
+| `--co-data-highlight` | `var(--co-brand)` | `var(--co-brand)` |
+
+La luminancia alterna entre series vecinas (claro: 0.60 → 0.52 → 0.67 → 0.45 → 0.57) para que la separación no dependa solo del tono.
+
+### 6.2 Validación automática (`tests/data-viz.test.ts`)
+
+Los valores anteriores solo son válidos mientras pasa este test. Mide, para cada tema, el conjunto de **7 colores** (5 series + `muted` + `highlight`) en **todos los pares** (no solo adyacentes, para que valga también en dispersión y mapas):
+
+| Comprobación | Umbral | Peor caso actual (light / dark) |
+|---|---|---|
+| Dentro de gamut sRGB | todas | sí / sí |
+| ΔE OKLab ×100, visión normal | `≥ 15` | 15.1 / 15.3 |
+| ΔE OKLab ×100, protanopía (Machado 2009, severidad 1.0) | `≥ 8` | 10.2 / 9.5 |
+| ΔE OKLab ×100, deuteranopía (Machado 2009, severidad 1.0) | `≥ 8` | 9.2 / 9.0 |
+| ΔE OKLab ×100, tritanopía (Machado 2009, severidad 1.0) | `≥ 8` | 9.7 / 9.5 |
+| Contraste WCAG de cada serie y de `muted` contra `--co-bg-surface` | `≥ 3:1` | 3.11 / 3.09 |
+| Luminancia de las series (L OKLCH) | light `0.43–0.78`, dark `0.48–0.70` | sí / sí |
+| Croma de las series | `≥ 0.10` | sí / sí |
+| Tono de las series lejos de `H 25°` y `H 18°` | `≥ 30°` | sí / sí |
+
+Aun así, la identidad nunca va solo en el color: leyenda a partir de 2 series y etiquetas directas en `≤ 4`. Los textos de valores usan tokens `--co-fg-*`, nunca el color de la serie.
 
 ---
 
