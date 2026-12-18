@@ -41,6 +41,7 @@ Módulos cubiertos:
 3. **Prohibidos los enlaces rojos.** Códigos clicables (p. ej. `RMA-2026-0166`), teléfonos y emails usan `--co-fg-link` (azul acero técnico).
 4. **Botón primario deshabilitado siempre en estilo neutro:** `--co-bg-subtle` de fondo, `--co-border-subtle` de borde, `--co-fg-disabled` de texto. Jamás rojo lavado ni rosado.
 5. **`brand` ≠ `danger`.** `brand` vive en `H 25°`; `danger` vive en `H 18°` y **siempre** se acompaña de icono + verbo (nunca color solo).
+6. **Texto legible en todos los planos.** `--co-fg-primary`, `--co-fg-secondary`, `--co-fg-muted` y `--co-fg-link` contrastan `≥ 4.5:1` (WCAG AA) sobre `canvas`, `subtle`, `surface`, `elevated` y `overlay` en ambos temas; lo comprueba `tests/tokens.test.ts`. `--co-fg-disabled` queda exento (WCAG 1.4.3 excluye los controles deshabilitados). `--co-fg-muted` se oscureció en claro (`0.545 → 0.520`) y se aclaró en oscuro (`0.585 → 0.665`) para cumplirlo; el peor caso es `4.66:1` (claro sobre `subtle`, oscuro sobre `overlay`).
 
 ---
 
@@ -63,7 +64,7 @@ Módulos cubiertos:
 |---|---|
 | `--co-fg-primary` | `oklch(0.195 0.010 260)` |
 | `--co-fg-secondary` | `oklch(0.420 0.012 260)` |
-| `--co-fg-muted` | `oklch(0.545 0.010 260)` |
+| `--co-fg-muted` | `oklch(0.520 0.010 260)` |
 | `--co-fg-disabled` | `oklch(0.680 0.008 260)` |
 | `--co-fg-inverse` | `oklch(0.955 0.003 260)` |
 | `--co-fg-link` | `oklch(0.490 0.130 252)` |
@@ -120,7 +121,7 @@ Módulos cubiertos:
 |---|---|
 | `--co-fg-primary` | `oklch(0.930 0.004 260)` |
 | `--co-fg-secondary` | `oklch(0.735 0.008 260)` |
-| `--co-fg-muted` | `oklch(0.585 0.008 260)` |
+| `--co-fg-muted` | `oklch(0.665 0.008 260)` |
 | `--co-fg-disabled` | `oklch(0.450 0.007 260)` |
 | `--co-fg-inverse` | `oklch(0.955 0.003 260)` |
 | `--co-fg-link` | `oklch(0.740 0.110 245)` |

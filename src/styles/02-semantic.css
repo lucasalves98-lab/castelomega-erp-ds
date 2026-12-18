@@ -63,7 +63,7 @@
     /* Texto */
     --co-fg-primary: oklch(0.195 0.010 260);
     --co-fg-secondary: oklch(0.420 0.012 260);
-    --co-fg-muted: oklch(0.545 0.010 260);
+    --co-fg-muted: oklch(0.520 0.010 260);
     --co-fg-disabled: oklch(0.680 0.008 260);
     --co-fg-inverse: oklch(0.955 0.003 260);
     --co-fg-link: oklch(0.490 0.130 252);
@@ -127,7 +127,7 @@
     /* Texto */
     --co-fg-primary: oklch(0.930 0.004 260);
     --co-fg-secondary: oklch(0.735 0.008 260);
-    --co-fg-muted: oklch(0.585 0.008 260);
+    --co-fg-muted: oklch(0.665 0.008 260);
     --co-fg-disabled: oklch(0.450 0.007 260);
     --co-fg-inverse: oklch(0.955 0.003 260);
     --co-fg-link: oklch(0.740 0.110 245);

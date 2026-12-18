@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inGamut, mustParse } from '../src/tokens/color';
+import { contrastRatio, inGamut, mustParse } from '../src/tokens/color';
 import {
   DARK_SELECTORS,
   LIGHT_SELECTORS,
@@ -153,5 +153,20 @@ describe('Reglas duras de color', () => {
       expect(scope.get('--co-brand')).toMatch(/ 25\)$/);
       expect(scope.get('--co-danger-fg')).toMatch(/ 18\)$/);
     }
+  });
+});
+
+describe('Contraste de texto (WCAG AA, 4.5:1)', () => {
+  const PLANES = ['--co-bg-canvas', '--co-bg-subtle', '--co-bg-surface', '--co-bg-elevated', '--co-bg-overlay'] as const;
+  const INKS = ['--co-fg-primary', '--co-fg-secondary', '--co-fg-muted', '--co-fg-link'] as const;
+
+  describe.each(['light', 'dark'] as const)('tema %s', (theme) => {
+    const scope = themeScope(theme);
+    const rgb = (token: string) => mustParse(resolveValue(`var(${token})`, scope)).rgb;
+    const cases = INKS.flatMap((ink) => PLANES.map((plane) => [ink, plane] as const));
+
+    it.each(cases)('%s sobre %s ≥ 4.5:1', (ink, plane) => {
+      expect(contrastRatio(rgb(ink), rgb(plane))).toBeGreaterThanOrEqual(4.5);
+    });
   });
 });
