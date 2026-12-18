@@ -292,3 +292,59 @@ Reglas:
 - Portales ausentes (componentes flotantes renderizados dentro del árbol en lugar de en un portal).
 - Límite de `1600px` en consolas: usar layout fluido hasta `2200px` con `@container`.
 - Scroll horizontal en tablas de `Partidas` u `Objetos` en escritorio.
+
+---
+
+## 10. Tokens de implementación (Fase 1)
+
+Tokens que no tenían valor en las secciones anteriores y que fija `src/styles/`. Cambiarlos exige cambiar antes esta tabla.
+
+### 10.1 Elevación y bisel (dependen del tema; paridad claro/oscuro)
+
+| Token | Light | Dark | Uso |
+|---|---|---|---|
+| `--co-shadow-none` | `none` | `none` | Plano (invariante) |
+| `--co-bevel` | sin bisel | `inset 0 1px 0 oklch(1 0 0 / 0.05)` | Botones, barras |
+| `--co-shadow-sm` | `0 1px 2px` α 0.06 | bisel + `0 1px 2px` α 0.40 | Tarjetas |
+| `--co-shadow-md` | `0 1px 2px` + `0 6px 16px` α 0.10 | bisel + `0 8px 20px` α 0.45 | Menús, popovers |
+| `--co-shadow-lg` | `0 2px 6px` + `0 20px 48px` α 0.18 | bisel + `0 24px 56px` α 0.55 | Diálogos, drawer |
+
+Todas las sombras usan grafito `H 260°`, nunca negro ni rojo.
+
+### 10.2 Densidad (`[data-density="standard"]` por defecto · `[data-density="compact"]`)
+
+| Token | Estándar | Compacta |
+|---|---|---|
+| `--co-density-control` | `32px` (`md`) | `28px` (`sm`) |
+| `--co-density-row` | `40px` | `34px` |
+| `--co-density-card-header` | `38px` | `36px` |
+| `--co-density-pad-x` / `-pad-y` | `12px` / `8px` | `8px` / `6px` |
+| `--co-density-gap` | `16px` | `12px` |
+
+### 10.3 Escala tipográfica como tokens
+
+`--co-text-{page-title, kpi, section-title, body, body-strong, table, control, micro-label, mono}`: shorthand de `font` con los valores de §7.1 (`body-strong` = `body` a 500).
+
+### 10.4 Capas de apilado (`--co-z-*`)
+
+`sticky 100` · `drawer = dialog = command 1000` · `popover 1100` · `toast 1200` · `tooltip 1300`.
+Drawer, Dialog y CommandPalette comparten nivel y se ordenan por el orden de su portal (el último abierto queda encima). Lo flotante va por encima de lo modal para poder abrirse dentro de un Dialog.
+
+---
+
+## 11. Puente legacy v1 → v2 (`03-legacy-bridge.css`)
+
+Las **80** variables de `CastelOmega/tokens.css` (v1) apuntan a un token `--co-*`; la lista completa vive en `src/tokens/legacy-map.ts` y la valida `tests/legacy-bridge.test.ts` contra la instantánea `tests/fixtures/v1-tokens.css`. Cambios de comportamiento deliberados:
+
+| v1 | v2 | Motivo |
+|---|---|---|
+| `--brand-text` | `--co-fg-link` | Prohibidos los enlaces rojos (§3.3). |
+| `--black` (`#000000`) | `--co-gray-950` | Prohibido el negro puro (§3.1). |
+| `--shadow-glow` | `--co-shadow-none` | Prohibido el halo rojo (§8.3). |
+| `--icon-tile` (`64px`) | `--co-control-sm` (`28px`) | Prohibidas las teselas rojas de 64px (§9). |
+| `--container` (`1280px`) | `--co-container-max` (`2200px`) | Layout fluido (§9). |
+| `--radius-none` (`0`) | `--co-radius-sm` (`4px`) | Lo funcional pasa a micro-radio (§8.1). |
+| `--data-1` (rojo de marca) | `--co-data-1` (azul acero) | El rojo en gráficos solo como `--co-data-highlight` (§6). |
+| `--control-sm/md/lg` (`32/40/56px`) | `28/32/36px` | Alturas ERP (§8.2). |
+| `--text-display-*`, `--text-heading-1/2` | `--co-text-page-title` | La escala de marketing no existe en el ERP. |
+| `--font-body` (Mulish), `--font-mono` (sistema) | Inter, JetBrains Mono | §7. |
