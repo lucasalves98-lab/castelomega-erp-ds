@@ -1,2 +1,17 @@
-# Claude Code: per-user local settings (impeccable hooks live here)
+# Dependencias
+node_modules/
+
+# Build (Vite)
+dist/
+
+# Tests (Playwright / cobertura)
+test-results/
+playwright-report/
+coverage/
+
+# Sistema / empaquetados
+.DS_Store
+*.zip
+
+# Claude Code: ajustes locales por usuario (aquí viven los hooks de impeccable)
 .claude/settings.local.json
