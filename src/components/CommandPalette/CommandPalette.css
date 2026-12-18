@@ -1,0 +1,101 @@
+@layer co-components {
+  .co-command-viewport {
+    align-items: start;
+    padding-top: min(14vh, 120px);
+  }
+
+  .co-command {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(640px, calc(100vw - 2 * var(--co-space-4)));
+    max-height: min(520px, calc(100dvh - 2 * var(--co-space-8)));
+    border: 1px solid var(--co-border-default);
+    border-radius: var(--co-radius-lg);
+    background: var(--co-bg-overlay);
+    color: var(--co-fg-primary);
+    box-shadow: var(--co-shadow-lg);
+    outline: 0;
+    transition:
+      opacity var(--co-duration-fast) var(--co-ease-out),
+      transform var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  .co-command[data-starting-style],
+  .co-command[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  .co-command__search {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-2);
+    height: 48px;
+    padding-inline: 14px 12px;
+    border-bottom: 1px solid var(--co-border-subtle);
+  }
+
+  .co-command__search-icon {
+    color: var(--co-fg-muted);
+  }
+
+  .co-command__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--co-fg-primary);
+    font: var(--co-text-body);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .co-command__input::placeholder {
+    color: var(--co-fg-muted);
+  }
+
+  /* Foco en el campo: anillo interior del contenedor (el popup ya está enfocado). */
+  .co-command__search:has(:focus-visible) {
+    box-shadow: inset 0 -2px 0 var(--co-focus);
+  }
+
+  .co-command__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 6px 6px;
+    scrollbar-width: thin;
+  }
+
+  .co-command__item {
+    min-height: 34px;
+  }
+
+  .co-command__empty {
+    margin: 0;
+    padding: 24px 8px;
+    color: var(--co-fg-muted);
+    text-align: center;
+  }
+
+  .co-command__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--co-space-4);
+    padding: 8px 12px;
+    border-top: 1px solid var(--co-border-subtle);
+  }
+
+  .co-command__foot .co-kbd {
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 560px) {
+    .co-command__foot {
+      display: none;
+    }
+  }
+}

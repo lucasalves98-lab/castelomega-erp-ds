@@ -1,4 +1,5 @@
 import { ListBulletsIcon, PuzzlePieceIcon } from '@phosphor-icons/react';
+import { Badge } from '@ds';
 import { Section } from '../ui/Section';
 
 const EXISTING = [
@@ -42,7 +43,7 @@ function ComponentTable({ names, api }: { names: readonly string[]; api: string 
               {FLOATING.has(n) ? 'document.body · --co-z-*' : '—'}
             </td>
             <td data-label="Estado">
-              <span className="co-ks-badge co-ks-badge--neutral">Pendiente</span>
+              <Badge tone="success">Implementado</Badge>
             </td>
           </tr>
         ))}
@@ -57,8 +58,8 @@ export function ContractPage() {
       <header className="co-ks-pagehead">
         <h1 className="co-ks-pagehead__title">Contrato @ds</h1>
         <p className="co-ks-pagehead__text">
-          Inventario de la API pública que fija CLAUDE.md §3. En Fase 1 solo se publican tokens y utilidades de color; los componentes se
-          implementan en las fases siguientes sobre estos tokens.
+          Inventario de la API pública que fija CLAUDE.md §3. Fase 2: los 38 componentes están implementados sobre @base-ui/react y
+          @phosphor-icons/react; las firmas v1 las verifica tests/ds-contract.test.ts contra la instantánea del ERP.
         </p>
       </header>
       <div className="co-ks-stack">

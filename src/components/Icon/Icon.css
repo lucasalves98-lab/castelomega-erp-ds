@@ -1,0 +1,7 @@
+@layer co-components {
+  .co-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: -0.125em;
+  }
+}

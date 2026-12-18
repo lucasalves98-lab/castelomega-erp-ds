@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ToastProvider, TooltipProvider } from '@ds';
 import '@ds/styles/index.css';
 import './kitchen-sink.css';
 import { App } from './App';
@@ -13,6 +14,10 @@ if (!container) throw new Error('Falta #root en index.html');
 
 createRoot(container).render(
   <StrictMode>
-    <App initial={prefs} />
+    <TooltipProvider>
+      <ToastProvider>
+        <App initial={prefs} />
+      </ToastProvider>
+    </TooltipProvider>
   </StrictMode>,
 );

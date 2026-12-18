@@ -1,0 +1,27 @@
+@layer co-components {
+  .co-popover {
+    width: min(var(--co-popover-w, 320px), calc(100vw - 16px));
+    min-width: 0;
+    max-width: none;
+    padding: var(--co-space-3);
+    font: var(--co-text-body);
+  }
+
+  .co-popover__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--co-space-2);
+    margin: -4px -4px 6px 0;
+  }
+
+  .co-popover__title {
+    margin: 0;
+    font: var(--co-text-section-title);
+  }
+
+  .co-popover__desc {
+    margin: 0 0 var(--co-space-2);
+    color: var(--co-fg-secondary);
+  }
+}

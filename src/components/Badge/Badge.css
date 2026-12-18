@@ -1,0 +1,72 @@
+/* Badges desaturados (Attio) y puntos de estado (Vercel / Linear). */
+@layer co-components {
+  .co-badge {
+    --co-badge-fg: var(--co-fg-secondary);
+    --co-badge-bg: var(--co-bg-subtle);
+    --co-badge-border: var(--co-border-default);
+    --co-badge-dot: var(--co-fg-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    max-width: 100%;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--co-badge-border);
+    border-radius: var(--co-radius-xs);
+    background: var(--co-badge-bg);
+    color: var(--co-badge-fg);
+    font: var(--co-text-control);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+
+  .co-badge--success { --co-badge-fg: var(--co-success-fg); --co-badge-bg: var(--co-success-bg); --co-badge-border: var(--co-success-border); --co-badge-dot: var(--co-success-fg); }
+  .co-badge--warning { --co-badge-fg: var(--co-warning-fg); --co-badge-bg: var(--co-warning-bg); --co-badge-border: var(--co-warning-border); --co-badge-dot: var(--co-warning-fg); }
+  .co-badge--danger { --co-badge-fg: var(--co-danger-fg); --co-badge-bg: var(--co-danger-bg); --co-badge-border: var(--co-danger-border); --co-badge-dot: var(--co-danger-fg); }
+  .co-badge--info { --co-badge-fg: var(--co-info-fg); --co-badge-bg: var(--co-info-bg); --co-badge-border: var(--co-info-border); --co-badge-dot: var(--co-info-fg); }
+
+  /* `brand` (v1) → neutro reforzado: sin rojo de marca en estados. */
+  .co-badge--brand {
+    --co-badge-fg: var(--co-fg-primary);
+    --co-badge-bg: var(--co-bg-subtle);
+    --co-badge-border: var(--co-border-control);
+    --co-badge-dot: var(--co-fg-primary);
+  }
+
+  .co-badge--outline {
+    background: transparent;
+  }
+
+  .co-badge--dot {
+    gap: 6px;
+    padding-inline: 6px 7px;
+    background: transparent;
+    border-color: var(--co-border-default);
+    color: var(--co-fg-secondary);
+  }
+
+  .co-badge__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--co-radius-full);
+    background: var(--co-badge-dot);
+  }
+
+  .co-badge__icon {
+    flex: none;
+  }
+
+  .co-badge--count {
+    justify-content: center;
+    min-width: 20px;
+    padding: 0 5px;
+    border-radius: var(--co-radius-full);
+  }
+}

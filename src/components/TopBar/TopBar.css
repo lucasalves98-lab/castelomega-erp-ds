@@ -1,0 +1,128 @@
+@layer co-components {
+  /*
+   * `inverse` fija data-theme="dark" en el propio header: todos los tokens
+   * (texto, bordes, controles anidados) se resuelven en grafito oscuro sin
+   * reglas ad hoc. El fondo usa --co-bg-inverse.
+   */
+  .co-topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-4);
+    min-width: 0;
+    height: var(--co-h-topbar);
+    padding-inline: var(--co-space-4) var(--co-space-3);
+    color: var(--co-fg-primary);
+    font: var(--co-text-control);
+  }
+
+  .co-topbar--inverse {
+    background: var(--co-bg-inverse);
+    border-bottom: 1px solid var(--co-border-subtle);
+  }
+
+  .co-topbar--surface {
+    background: var(--co-bg-surface);
+    border-bottom: 1px solid var(--co-border-default);
+  }
+
+  .co-topbar__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-3);
+    flex: none;
+    min-width: 0;
+  }
+
+  .co-topbar__product {
+    padding-inline-start: var(--co-space-3);
+    border-inline-start: 1px solid var(--co-border-default);
+    color: var(--co-fg-secondary);
+    white-space: nowrap;
+  }
+
+  .co-topbar__nav {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .co-topbar__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .co-topbar__spacer {
+    flex: 1 1 auto;
+  }
+
+  .co-topbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--co-fg-secondary);
+    font: inherit;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .co-topbar__link:hover {
+      color: var(--co-fg-primary);
+    }
+  }
+
+  .co-topbar__link--active {
+    color: var(--co-fg-primary);
+  }
+
+  .co-topbar__link--active::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    bottom: 0;
+    left: 8px;
+    height: var(--co-indicator);
+    background: var(--co-brand);
+  }
+
+  .co-topbar__link:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: -4px;
+    border-radius: var(--co-radius-sm);
+  }
+
+  .co-topbar__caret {
+    color: var(--co-fg-muted);
+  }
+
+  .co-topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-2);
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 720px) {
+    .co-topbar {
+      gap: var(--co-space-2);
+      padding-inline: var(--co-space-3) var(--co-space-2);
+    }
+
+    .co-topbar__product {
+      display: none;
+    }
+  }
+}

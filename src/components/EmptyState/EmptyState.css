@@ -1,0 +1,103 @@
+/* EmptyState · Skeleton */
+@layer co-components {
+  .co-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: var(--co-space-8) var(--co-space-4);
+    text-align: center;
+    color: var(--co-fg-secondary);
+  }
+
+  .co-empty--compact {
+    padding: var(--co-space-4) var(--co-space-3);
+    gap: 4px;
+  }
+
+  .co-empty__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 4px;
+    border: 1px solid var(--co-border-default);
+    border-radius: var(--co-radius-md);
+    background: var(--co-bg-subtle);
+    color: var(--co-fg-muted);
+  }
+
+  .co-empty--compact .co-empty__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .co-empty__title {
+    margin: 0;
+    color: var(--co-fg-primary);
+    font: var(--co-text-body-strong);
+  }
+
+  .co-empty__desc {
+    max-width: 52ch;
+    margin: 0;
+    font: var(--co-text-body);
+    text-wrap: pretty;
+  }
+
+  .co-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--co-space-2);
+    margin-top: var(--co-space-2);
+  }
+
+  /* Skeleton */
+  .co-skeleton {
+    display: block;
+    border-radius: var(--co-radius-sm);
+    background: linear-gradient(
+      90deg,
+      var(--co-bg-subtle) 0%,
+      oklch(from var(--co-bg-subtle) calc(l + 0.02) c h) 40%,
+      var(--co-bg-subtle) 80%
+    );
+    background-size: 300% 100%;
+    animation: co-shimmer 1.4s ease-in-out infinite;
+  }
+
+  [data-theme="dark"] .co-skeleton {
+    background-color: var(--co-bg-elevated);
+    background-image: linear-gradient(90deg, var(--co-bg-elevated) 0%, var(--co-bg-overlay) 40%, var(--co-bg-elevated) 80%);
+  }
+
+  .co-skeleton--text {
+    height: 12px;
+    margin-block: 4px;
+  }
+
+  .co-skeleton--rect {
+    height: 56px;
+  }
+
+  .co-skeleton--circle {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--co-radius-full);
+  }
+
+  .co-skeleton-lines {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @keyframes co-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -50% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .co-skeleton { animation: none; }
+  }
+}

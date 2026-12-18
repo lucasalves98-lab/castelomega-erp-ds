@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ToastProvider, TooltipProvider } from '../src';
 import { App } from '../kitchen-sink/App';
 import { applyPrefs, loadPrefs, type Prefs } from '../kitchen-sink/lib/prefs';
 
@@ -49,7 +50,7 @@ describe('Kitchen Sink · shell', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Contrato @ds' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Contrato @ds' })).toBeInTheDocument();
-    expect(screen.getAllByText('Pendiente')).toHaveLength(38);
+    expect(screen.getAllByText('Implementado')).toHaveLength(38);
   });
 
   it('el menú lateral enlaza todas las secciones de la galería', () => {
@@ -64,5 +65,22 @@ describe('Kitchen Sink · shell', () => {
   it('la galería lista las 80 variables del puente legacy', () => {
     renderApp();
     expect(screen.getByRole('button', { name: /Todos\s*80/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('la vista Componentes monta el catálogo completo y el banco de estrés', () => {
+    applyPrefs({ ...DEFAULTS, view: 'components' });
+    render(
+      <TooltipProvider>
+        <ToastProvider>
+          <App initial={{ ...DEFAULTS, view: 'components' }} />
+        </ToastProvider>
+      </TooltipProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo de componentes' })).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Secciones de la vista' });
+    expect(nav.querySelectorAll('a')).toHaveLength(9);
+    for (const link of nav.querySelectorAll('a')) expect(document.getElementById(link.getAttribute('href')!.slice(1))).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Abrir Dialog padre' })).toBeInTheDocument();
+    expect(screen.getByText(/Prioridad: ascending/)).toBeInTheDocument();
   });
 });

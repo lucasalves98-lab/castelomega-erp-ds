@@ -1,0 +1,152 @@
+@layer co-components {
+  .co-stepper-wrap {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .co-stepper {
+    display: flex;
+    gap: var(--co-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--co-text-control);
+  }
+
+  .co-stepper--horizontal {
+    align-items: center;
+    min-height: var(--co-h-stepper);
+  }
+
+  .co-stepper--vertical {
+    flex-direction: column;
+    gap: var(--co-space-3);
+  }
+
+  .co-stepper__step {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-1-5);
+    min-width: 0;
+    color: var(--co-fg-muted);
+  }
+
+  .co-stepper--horizontal .co-stepper__step:not(:last-child) {
+    flex: 1 1 0;
+  }
+
+  /* Conector de 1px entre pasos */
+  .co-stepper--horizontal .co-stepper__step:not(:last-child)::after {
+    content: "";
+    flex: 1 1 12px;
+    min-width: 12px;
+    height: 1px;
+    background: var(--co-border-default);
+  }
+
+  .co-stepper--horizontal .co-stepper__step.co-stepper__step--done:not(:last-child)::after {
+    background: var(--co-fg-muted);
+  }
+
+  .co-stepper--vertical .co-stepper__step {
+    align-items: flex-start;
+  }
+
+  .co-stepper__node {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--co-border-control);
+    border-radius: var(--co-radius-full);
+    background: var(--co-bg-surface);
+    color: var(--co-fg-muted);
+    font-size: 10.5px;
+    font-weight: var(--co-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .co-stepper__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .co-stepper__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .co-stepper__meta {
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .co-stepper--horizontal .co-stepper__meta {
+    display: none;
+  }
+
+  .co-stepper__step.co-stepper__step--done {
+    color: var(--co-fg-secondary);
+  }
+
+  .co-stepper__step.co-stepper__step--done .co-stepper__node {
+    border-color: var(--co-fg-secondary);
+    background: var(--co-fg-secondary);
+    color: var(--co-bg-surface);
+  }
+
+  /* Paso actual: anillo de 2px de marca (indicador activo, DESIGN.md §3.2). */
+  .co-stepper__step.co-stepper__step--active {
+    color: var(--co-fg-primary);
+    font-weight: var(--co-weight-semibold);
+  }
+
+  .co-stepper__step.co-stepper__step--active .co-stepper__node {
+    border: 2px solid var(--co-brand);
+    color: var(--co-fg-primary);
+  }
+
+  .co-stepper__step.co-stepper__step--blocked {
+    color: var(--co-warning-fg);
+  }
+
+  .co-stepper__step.co-stepper__step--blocked .co-stepper__node {
+    border: 2px solid var(--co-warning-fg);
+    color: var(--co-warning-fg);
+  }
+
+  .co-stepper__step.co-stepper__step--error {
+    color: var(--co-danger-fg);
+  }
+
+  .co-stepper__step.co-stepper__step--error .co-stepper__node {
+    border: 2px solid var(--co-danger-fg);
+    color: var(--co-danger-fg);
+  }
+
+  /* Compacta (y automática en contenedores estrechos): solo el paso actual lleva etiqueta. */
+  .co-stepper--compact .co-stepper__step:not([aria-current]) .co-stepper__text {
+    display: none;
+  }
+
+  .co-stepper--compact .co-stepper__step[aria-current] {
+    flex: 0 1 auto;
+  }
+
+  @container (max-width: 560px) {
+    .co-stepper--horizontal .co-stepper__step:not([aria-current]) .co-stepper__text {
+      display: none;
+    }
+
+    .co-stepper--horizontal .co-stepper__step:not(:last-child)::after {
+      min-width: 8px;
+    }
+  }
+}

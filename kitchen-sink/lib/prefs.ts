@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark';
 export type Density = 'standard' | 'compact';
-export type View = 'tokens' | 'contract';
+export type View = 'tokens' | 'components' | 'contract';
 
 export interface Prefs {
   theme: Theme;
@@ -13,7 +13,7 @@ const DEFAULTS: Prefs = { theme: 'light', density: 'standard', view: 'tokens' };
 
 const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark';
 const isDensity = (v: unknown): v is Density => v === 'standard' || v === 'compact';
-const isView = (v: unknown): v is View => v === 'tokens' || v === 'contract';
+const isView = (v: unknown): v is View => v === 'tokens' || v === 'components' || v === 'contract';
 
 /** Orden de prioridad: ?theme=&density=&view= en la URL > localStorage > defecto. */
 export function loadPrefs(): Prefs {

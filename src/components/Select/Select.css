@@ -1,0 +1,29 @@
+@layer co-components {
+  .co-select {
+    width: 100%;
+    margin: 0;
+    text-align: start;
+    cursor: default;
+  }
+
+  .co-select__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .co-select__value[data-placeholder] {
+    color: var(--co-fg-muted);
+  }
+
+  .co-select[data-popup-open] .co-control__chevron {
+    transform: rotate(180deg);
+  }
+
+  .co-select:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+}

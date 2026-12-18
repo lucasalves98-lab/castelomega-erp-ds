@@ -16,3 +16,6 @@
 @import "./02-semantic.css";
 @import "./03-legacy-bridge.css";
 @import "./04-base.css";
+
+/* Componentes (Fase 2) · capa co-components */
+@import "../components/components.css";

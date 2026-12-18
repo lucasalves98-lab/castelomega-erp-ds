@@ -1,0 +1,219 @@
+/* ChartFrame · BarChart · LineChart · Sparkline · Legend */
+@layer co-components {
+  .co-chart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--co-space-2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .co-chart__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--co-space-3);
+  }
+
+  .co-chart__titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .co-chart__title {
+    font: var(--co-text-section-title);
+    font-size: 13.5px;
+  }
+
+  .co-chart__sub {
+    color: var(--co-fg-secondary);
+    font: var(--co-text-table);
+  }
+
+  .co-chart__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-2);
+    flex: none;
+  }
+
+  .co-chart__body,
+  .co-chart__plot {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* Las formas sin relleno no heredan el `fill` negro por defecto del UA. */
+  .co-chart__svg line,
+  .co-chart__svg path {
+    fill: none;
+  }
+
+  .co-chart__svg {
+    display: block;
+    fill: var(--co-fg-muted);
+    overflow: visible;
+    font-family: var(--co-font-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-chart__svg:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  .co-chart__grid {
+    stroke: var(--co-border-subtle);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  .co-chart__base {
+    stroke: var(--co-border-control);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  .co-chart__tick,
+  .co-chart__cat,
+  .co-chart__end {
+    fill: var(--co-fg-muted);
+    font-size: 11.5px;
+  }
+
+  .co-chart__end {
+    fill: var(--co-fg-secondary);
+  }
+
+  .co-chart__val {
+    fill: var(--co-fg-secondary);
+    font-size: 11.5px;
+    font-weight: var(--co-weight-medium);
+  }
+
+  .co-chart__line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .co-chart__dot {
+    stroke: var(--co-bg-surface);
+    stroke-width: 1.5;
+  }
+
+  .co-chart__cross {
+    stroke: var(--co-border-control);
+    stroke-width: 1;
+    shape-rendering: crispEdges;
+  }
+
+  .co-chart__target line {
+    stroke: var(--co-fg-muted);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .co-chart__target text {
+    fill: var(--co-fg-secondary);
+    font-size: 11.5px;
+  }
+
+  .co-chart__hit {
+    fill: transparent;
+    outline: none;
+  }
+
+  .co-chart__hit:focus-visible {
+    fill: oklch(from var(--co-focus) l c h / 0.08);
+    stroke: var(--co-focus);
+    stroke-width: 1;
+  }
+
+  .co-chart__note {
+    margin: 0;
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+    font-size: 12px;
+  }
+
+  .co-chart__tip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 120px;
+  }
+
+  .co-chart__tip-title {
+    font-weight: var(--co-weight-semibold);
+  }
+
+  .co-chart__tip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .co-chart__tip-row i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .co-chart__tip-name {
+    flex: 1 1 auto;
+    opacity: 0.85;
+  }
+
+  .co-chart__tip-row b {
+    margin-inline-start: auto;
+    font-weight: var(--co-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--co-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--co-fg-secondary);
+    font: var(--co-text-table);
+    font-size: 12px;
+  }
+
+  .co-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .co-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .co-spark {
+    display: inline-block;
+    overflow: visible;
+    vertical-align: middle;
+  }
+
+  .co-spark path {
+    fill: none;
+    stroke: var(--co-data-muted);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .co-spark circle {
+    fill: var(--co-data-1);
+  }
+}

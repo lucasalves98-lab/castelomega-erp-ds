@@ -1,0 +1,96 @@
+@layer co-components {
+  .co-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .co-stat__label {
+    color: var(--co-fg-secondary);
+    font: var(--co-text-control);
+  }
+
+  .co-stat__value {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font: var(--co-text-kpi);
+    font-variant-numeric: tabular-nums;
+    color: var(--co-fg-primary);
+    white-space: nowrap;
+  }
+
+  .co-stat__unit {
+    font: var(--co-text-body);
+    color: var(--co-fg-muted);
+  }
+
+  .co-stat__delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: var(--co-text-control);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-stat__delta--good { color: var(--co-success-fg); }
+  .co-stat__delta--bad { color: var(--co-danger-fg); }
+
+  .co-stat__track {
+    height: 4px;
+    border-radius: var(--co-radius-full);
+    background: var(--co-bg-subtle);
+    overflow: hidden;
+  }
+
+  .co-stat__track > i {
+    display: block;
+    height: 100%;
+    background: var(--co-data-1);
+  }
+
+  .co-stat__note {
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+    font-size: 12px;
+  }
+
+  /* inline: etiqueta · valor en una línea para barras sticky */
+  .co-stat--inline {
+    flex-flow: row wrap;
+    align-items: baseline;
+    column-gap: var(--co-space-2);
+    row-gap: 0;
+  }
+
+  .co-stat--inline .co-stat__value {
+    font: var(--co-text-body-strong);
+    font-family: var(--co-font-mono);
+    font-size: 13px;
+  }
+
+  .co-stat--inline .co-stat__unit {
+    font: var(--co-text-table);
+  }
+
+  .co-stat--inline .co-stat__note {
+    flex-basis: 100%;
+  }
+
+  .co-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--co-border-default);
+    border-radius: var(--co-radius-md);
+    background: var(--co-border-default);
+    overflow: hidden;
+  }
+
+  .co-stat-grid > .co-stat {
+    padding: var(--co-space-3) var(--co-space-4);
+    background: var(--co-bg-surface);
+  }
+}

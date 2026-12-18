@@ -1,0 +1,33 @@
+@layer co-components {
+  .co-tooltip-positioner {
+    z-index: var(--co-z-tooltip);
+  }
+
+  .co-tooltip {
+    max-width: 280px;
+    padding: 4px 8px;
+    border-radius: var(--co-radius-sm);
+    background: var(--co-bg-inverse);
+    color: var(--co-fg-inverse);
+    box-shadow: var(--co-shadow-md);
+    font: var(--co-text-table);
+    font-size: 12px;
+    line-height: 16px;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--co-duration-fast) var(--co-ease-out),
+      transform var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  [data-theme="dark"] .co-tooltip {
+    background: var(--co-bg-overlay);
+    color: var(--co-fg-primary);
+    border: 1px solid var(--co-border-default);
+  }
+
+  .co-tooltip[data-starting-style],
+  .co-tooltip[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
