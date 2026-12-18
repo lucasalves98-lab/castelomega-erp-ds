@@ -54,6 +54,7 @@ Módulos cubiertos:
 | `--co-bg-surface` | `oklch(1 0 0)` |
 | `--co-bg-subtle` | `oklch(0.943 0.004 255)` |
 | `--co-bg-elevated` | `oklch(1 0 0)` |
+| `--co-bg-overlay` | `oklch(1 0 0)` |
 | `--co-bg-inverse` | `oklch(0.205 0.008 260)` |
 
 ### 4.2 Texto
@@ -121,6 +122,7 @@ Módulos cubiertos:
 | `--co-fg-secondary` | `oklch(0.735 0.008 260)` |
 | `--co-fg-muted` | `oklch(0.585 0.008 260)` |
 | `--co-fg-disabled` | `oklch(0.450 0.007 260)` |
+| `--co-fg-inverse` | `oklch(0.955 0.003 260)` |
 | `--co-fg-link` | `oklch(0.740 0.110 245)` |
 
 ### 5.3 Bordes
@@ -139,6 +141,7 @@ Módulos cubiertos:
 | `--co-brand-hover` | `oklch(0.610 0.200 25)` |
 | `--co-brand-soft` | `oklch(0.560 0.195 25 / 0.14)` |
 | `--co-brand-fg` | `oklch(0.710 0.155 25)` |
+| `--co-on-brand` | `oklch(0.990 0 0)` |
 | `--co-focus` | `oklch(0.660 0.180 25)` |
 | `--co-scrim` | `oklch(0.100 0.008 260 / 0.68)` |
 
@@ -151,17 +154,17 @@ Módulos cubiertos:
 | `danger` | `oklch(0.73 0.15 18)` | `oklch(0.73 0.15 18 / 0.11)` | `oklch(0.73 0.15 18 / 0.26)` |
 | `info` | `oklch(0.75 0.11 245)` | `oklch(0.75 0.11 245 / 0.11)` | `oklch(0.75 0.11 245 / 0.24)` |
 
-### 5.6 Asimetrías entre temas (pendientes de decisión en Fase 1)
+### 5.6 Paridad entre temas (resuelta en Fase 1)
 
-La especificación no define estos tokens en uno de los dos temas. Se dejan anotados para que nadie los invente en silencio:
+Las tres asimetrías anotadas en Fase 0 quedan cerradas con valor **declarado explícitamente en ambos temas** (sin herencia implícita entre `[data-theme="light"]` y `[data-theme="dark"]`):
 
 | Token | Light | Dark |
 |---|---|---|
-| `--co-bg-overlay` | no definido | `oklch(0.288 0.011 260)` |
-| `--co-fg-inverse` | `oklch(0.955 0.003 260)` | no definido |
-| `--co-on-brand` | `oklch(0.990 0 0)` | no definido |
+| `--co-bg-overlay` | `oklch(1 0 0)` | `oklch(0.288 0.011 260)` |
+| `--co-fg-inverse` | `oklch(0.955 0.003 260)` | `oklch(0.955 0.003 260)` |
+| `--co-on-brand` | `oklch(0.990 0 0)` | `oklch(0.990 0 0)` |
 
-Decisión a tomar en Fase 1: heredar el valor del otro tema o definir uno propio. Hasta entonces, el CSS no debe consumir estos tokens en el tema donde faltan.
+Regla permanente: todo token `--co-*` que dependa del tema se declara en los dos bloques. Un test de Vitest falla si un tema declara un token que el otro no tiene.
 
 ---
 
@@ -172,7 +175,41 @@ Decisión a tomar en Fase 1: heredar el valor del otro tema o definir uno propio
 - Restricciones:
   - Ninguna serie usa el rojo de marca (`H 25°`) ni el rojo `danger` (`H 18°`): el rojo en gráficos solo aparece como semántico de alerta.
   - Cada serie debe distinguirse en deuteranopia, protanopia y tritanopia, y contra `--co-bg-surface` en ambos temas.
-- **Valores:** pendientes. Se fijan en Fase 1 junto con su validación CVD automática; no se aceptan valores sin esa validación.
+- `--co-brand` no es una serie: solo se usa como `--co-data-highlight` para **un** elemento puntual destacado (la barra o el punto del que habla el gráfico); el resto de series pasa entonces a `--co-data-muted`.
+
+### 6.1 Valores (orden fijo: azul acero → verde azulado → ocre → violeta → magenta técnico)
+
+El orden no se reasigna al filtrar: el color sigue a la entidad, no a su posición.
+
+| Token | Light (sobre `oklch(1 0 0)`) | Dark (sobre `oklch(0.218 0.009 260)`) |
+|---|---|---|
+| `--co-data-1` | `oklch(0.600 0.150 250)` | `oklch(0.545 0.150 255)` |
+| `--co-data-2` | `oklch(0.520 0.115 160)` | `oklch(0.700 0.155 161)` |
+| `--co-data-3` | `oklch(0.665 0.140 72)` | `oklch(0.680 0.140 76)` |
+| `--co-data-4` | `oklch(0.445 0.160 288)` | `oklch(0.700 0.164 285)` |
+| `--co-data-5` | `oklch(0.565 0.140 334)` | `oklch(0.535 0.155 333)` |
+| `--co-data-muted` | `oklch(0.660 0.012 260)` | `oklch(0.612 0.012 260)` |
+| `--co-data-highlight` | `var(--co-brand)` | `var(--co-brand)` |
+
+La luminancia alterna entre series vecinas (claro: 0.60 → 0.52 → 0.67 → 0.45 → 0.57) para que la separación no dependa solo del tono.
+
+### 6.2 Validación automática (`tests/data-viz.test.ts`)
+
+Los valores anteriores solo son válidos mientras pasa este test. Mide, para cada tema, el conjunto de **7 colores** (5 series + `muted` + `highlight`) en **todos los pares** (no solo adyacentes, para que valga también en dispersión y mapas):
+
+| Comprobación | Umbral | Peor caso actual (light / dark) |
+|---|---|---|
+| Dentro de gamut sRGB | todas | sí / sí |
+| ΔE OKLab ×100, visión normal | `≥ 15` | 15.1 / 15.3 |
+| ΔE OKLab ×100, protanopía (Machado 2009, severidad 1.0) | `≥ 8` | 10.2 / 9.5 |
+| ΔE OKLab ×100, deuteranopía (Machado 2009, severidad 1.0) | `≥ 8` | 9.2 / 9.0 |
+| ΔE OKLab ×100, tritanopía (Machado 2009, severidad 1.0) | `≥ 8` | 9.7 / 9.5 |
+| Contraste WCAG de cada serie y de `muted` contra `--co-bg-surface` | `≥ 3:1` | 3.11 / 3.09 |
+| Luminancia de las series (L OKLCH) | light `0.43–0.78`, dark `0.48–0.70` | sí / sí |
+| Croma de las series | `≥ 0.10` | sí / sí |
+| Tono de las series lejos de `H 25°` y `H 18°` | `≥ 30°` | sí / sí |
+
+Aun así, la identidad nunca va solo en el color: leyenda a partir de 2 series y etiquetas directas en `≤ 4`. Los textos de valores usan tokens `--co-fg-*`, nunca el color de la serie.
 
 ---
 
@@ -255,3 +292,59 @@ Reglas:
 - Portales ausentes (componentes flotantes renderizados dentro del árbol en lugar de en un portal).
 - Límite de `1600px` en consolas: usar layout fluido hasta `2200px` con `@container`.
 - Scroll horizontal en tablas de `Partidas` u `Objetos` en escritorio.
+
+---
+
+## 10. Tokens de implementación (Fase 1)
+
+Tokens que no tenían valor en las secciones anteriores y que fija `src/styles/`. Cambiarlos exige cambiar antes esta tabla.
+
+### 10.1 Elevación y bisel (dependen del tema; paridad claro/oscuro)
+
+| Token | Light | Dark | Uso |
+|---|---|---|---|
+| `--co-shadow-none` | `none` | `none` | Plano (invariante) |
+| `--co-bevel` | sin bisel | `inset 0 1px 0 oklch(1 0 0 / 0.05)` | Botones, barras |
+| `--co-shadow-sm` | `0 1px 2px` α 0.06 | bisel + `0 1px 2px` α 0.40 | Tarjetas |
+| `--co-shadow-md` | `0 1px 2px` + `0 6px 16px` α 0.10 | bisel + `0 8px 20px` α 0.45 | Menús, popovers |
+| `--co-shadow-lg` | `0 2px 6px` + `0 20px 48px` α 0.18 | bisel + `0 24px 56px` α 0.55 | Diálogos, drawer |
+
+Todas las sombras usan grafito `H 260°`, nunca negro ni rojo.
+
+### 10.2 Densidad (`[data-density="standard"]` por defecto · `[data-density="compact"]`)
+
+| Token | Estándar | Compacta |
+|---|---|---|
+| `--co-density-control` | `32px` (`md`) | `28px` (`sm`) |
+| `--co-density-row` | `40px` | `34px` |
+| `--co-density-card-header` | `38px` | `36px` |
+| `--co-density-pad-x` / `-pad-y` | `12px` / `8px` | `8px` / `6px` |
+| `--co-density-gap` | `16px` | `12px` |
+
+### 10.3 Escala tipográfica como tokens
+
+`--co-text-{page-title, kpi, section-title, body, body-strong, table, control, micro-label, mono}`: shorthand de `font` con los valores de §7.1 (`body-strong` = `body` a 500).
+
+### 10.4 Capas de apilado (`--co-z-*`)
+
+`sticky 100` · `drawer = dialog = command 1000` · `popover 1100` · `toast 1200` · `tooltip 1300`.
+Drawer, Dialog y CommandPalette comparten nivel y se ordenan por el orden de su portal (el último abierto queda encima). Lo flotante va por encima de lo modal para poder abrirse dentro de un Dialog.
+
+---
+
+## 11. Puente legacy v1 → v2 (`03-legacy-bridge.css`)
+
+Las **80** variables de `CastelOmega/tokens.css` (v1) apuntan a un token `--co-*`; la lista completa vive en `src/tokens/legacy-map.ts` y la valida `tests/legacy-bridge.test.ts` contra la instantánea `tests/fixtures/v1-tokens.css`. Cambios de comportamiento deliberados:
+
+| v1 | v2 | Motivo |
+|---|---|---|
+| `--brand-text` | `--co-fg-link` | Prohibidos los enlaces rojos (§3.3). |
+| `--black` (`#000000`) | `--co-gray-950` | Prohibido el negro puro (§3.1). |
+| `--shadow-glow` | `--co-shadow-none` | Prohibido el halo rojo (§8.3). |
+| `--icon-tile` (`64px`) | `--co-control-sm` (`28px`) | Prohibidas las teselas rojas de 64px (§9). |
+| `--container` (`1280px`) | `--co-container-max` (`2200px`) | Layout fluido (§9). |
+| `--radius-none` (`0`) | `--co-radius-sm` (`4px`) | Lo funcional pasa a micro-radio (§8.1). |
+| `--data-1` (rojo de marca) | `--co-data-1` (azul acero) | El rojo en gráficos solo como `--co-data-highlight` (§6). |
+| `--control-sm/md/lg` (`32/40/56px`) | `28/32/36px` | Alturas ERP (§8.2). |
+| `--text-display-*`, `--text-heading-1/2` | `--co-text-page-title` | La escala de marketing no existe en el ERP. |
+| `--font-body` (Mulish), `--font-mono` (sistema) | Inter, JetBrains Mono | §7. |

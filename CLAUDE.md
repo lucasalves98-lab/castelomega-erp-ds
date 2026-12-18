@@ -20,6 +20,8 @@ No se añaden dependencias fuera de esta lista sin cambiar antes este archivo.
   @layer co-tokens, co-legacy, co-base, co-components, co-utilities;
   ```
 
+- Tipografía: `@fontsource/chakra-petch`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono` (hasta Fase 3, ver §5).
+- Desarrollo y verificación (solo `devDependencies`): `@vitejs/plugin-react`, `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`, `playwright` (misma versión que el Chromium del entorno; nunca `playwright install`), `@types/react`, `@types/react-dom`, `@types/node`.
 - Todas las clases con prefijo `.co-*`.
 - **Sin Tailwind. Sin resets globales agresivos** (nada de `* { all: unset }` ni normalizadores que pisen el ERP anfitrión).
 

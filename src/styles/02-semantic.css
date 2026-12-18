@@ -1,0 +1,178 @@
+/*
+ * 02-semantic.css · capa co-tokens
+ * Tokens semánticos de DESIGN.md (fuente de verdad).
+ *
+ * Estructura:
+ *   1. Tokens invariantes de tema (tipografía, elevación nula).
+ *   2. Densidad: Estándar (defecto) y Compacta.
+ *   3. Tema claro (defecto) y tema oscuro, con PARIDAD TOTAL: cada token
+ *      que depende del tema se declara explícitamente en los dos bloques.
+ *      tests/tokens.test.ts falla si un bloque tiene un token que el otro no.
+ *      tests/design-md.test.ts falla si un valor difiere de DESIGN.md.
+ */
+@layer co-tokens {
+  /* 1 · Invariantes de tema ------------------------------------------- */
+  :root {
+    /* Escala tipográfica ERP (DESIGN.md §7.1) · shorthand de `font` */
+    --co-text-page-title: 600 20px/26px var(--co-font-display);
+    --co-text-kpi: 600 24px/28px var(--co-font-display);
+    --co-text-section-title: 600 14px/20px var(--co-font-body);
+    --co-text-body: 400 13.5px/20px var(--co-font-body);
+    --co-text-body-strong: 500 13.5px/20px var(--co-font-body);
+    --co-text-table: 400 13px/18px var(--co-font-body);
+    --co-text-control: 500 13px/18px var(--co-font-body);
+    --co-text-micro-label: 600 11px/14px var(--co-font-body);
+    --co-text-mono: 400 12.5px/18px var(--co-font-mono);
+
+    --co-shadow-none: none;
+  }
+
+  /* 2 · Densidad --------------------------------------------------------- */
+  :root,
+  [data-density="standard"] {
+    --co-density-control: var(--co-control-md);
+    --co-density-row: 40px;
+    --co-density-card-header: 38px;
+    --co-density-pad-x: var(--co-space-3);
+    --co-density-pad-y: var(--co-space-2);
+    --co-density-gap: var(--co-space-4);
+  }
+
+  [data-density="compact"] {
+    --co-density-control: var(--co-control-sm);
+    --co-density-row: 34px;
+    --co-density-card-header: 36px;
+    --co-density-pad-x: var(--co-space-2);
+    --co-density-pad-y: var(--co-space-1-5);
+    --co-density-gap: var(--co-space-3);
+  }
+
+  /* 3a · Tema claro (defecto) · DESIGN.md §4 ----------------------------- */
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    /* Fondos */
+    --co-bg-canvas: oklch(0.964 0.003 255);
+    --co-bg-surface: oklch(1 0 0);
+    --co-bg-subtle: oklch(0.943 0.004 255);
+    --co-bg-elevated: oklch(1 0 0);
+    --co-bg-overlay: oklch(1 0 0);
+    --co-bg-inverse: oklch(0.205 0.008 260);
+
+    /* Texto */
+    --co-fg-primary: oklch(0.195 0.010 260);
+    --co-fg-secondary: oklch(0.420 0.012 260);
+    --co-fg-muted: oklch(0.545 0.010 260);
+    --co-fg-disabled: oklch(0.680 0.008 260);
+    --co-fg-inverse: oklch(0.955 0.003 260);
+    --co-fg-link: oklch(0.490 0.130 252);
+
+    /* Bordes */
+    --co-border-subtle: oklch(0.200 0.010 260 / 0.08);
+    --co-border-default: oklch(0.200 0.010 260 / 0.13);
+    --co-border-control: oklch(0.200 0.010 260 / 0.20);
+
+    /* Marca, foco y scrim */
+    --co-brand: oklch(0.570 0.220 25);
+    --co-brand-hover: oklch(0.495 0.205 25);
+    --co-brand-soft: oklch(0.570 0.220 25 / 0.09);
+    --co-brand-fg: oklch(0.460 0.175 25);
+    --co-on-brand: oklch(0.990 0 0);
+    --co-focus: oklch(0.570 0.220 25);
+    --co-scrim: oklch(0.150 0.008 260 / 0.45);
+
+    /* Semánticos */
+    --co-success-fg: oklch(0.46 0.12 162);
+    --co-success-bg: oklch(0.46 0.12 162 / 0.10);
+    --co-success-border: oklch(0.46 0.12 162 / 0.24);
+    --co-warning-fg: oklch(0.50 0.13 72);
+    --co-warning-bg: oklch(0.50 0.13 72 / 0.10);
+    --co-warning-border: oklch(0.50 0.13 72 / 0.26);
+    --co-danger-fg: oklch(0.50 0.17 18);
+    --co-danger-bg: oklch(0.50 0.17 18 / 0.10);
+    --co-danger-border: oklch(0.50 0.17 18 / 0.26);
+    --co-info-fg: oklch(0.48 0.13 248);
+    --co-info-bg: oklch(0.48 0.13 248 / 0.10);
+    --co-info-border: oklch(0.48 0.13 248 / 0.24);
+
+    /* Data Viz CVD-safe (DESIGN.md §6) */
+    --co-data-1: oklch(0.600 0.150 250);
+    --co-data-2: oklch(0.520 0.115 160);
+    --co-data-3: oklch(0.665 0.140 72);
+    --co-data-4: oklch(0.445 0.160 288);
+    --co-data-5: oklch(0.565 0.140 334);
+    --co-data-muted: oklch(0.660 0.012 260);
+    --co-data-highlight: var(--co-brand);
+
+    /* Elevación (en claro no hay bisel: el plano blanco ya separa) */
+    --co-bevel: inset 0 0 0 0 oklch(1 0 0 / 0);
+    --co-shadow-sm: 0 1px 2px oklch(0.200 0.010 260 / 0.06);
+    --co-shadow-md: 0 1px 2px oklch(0.200 0.010 260 / 0.06), 0 6px 16px oklch(0.200 0.010 260 / 0.10);
+    --co-shadow-lg: 0 2px 6px oklch(0.200 0.010 260 / 0.08), 0 20px 48px oklch(0.200 0.010 260 / 0.18);
+  }
+
+  /* 3b · Tema oscuro · 4 planos grafito · DESIGN.md §5 ------------------- */
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Fondos */
+    --co-bg-canvas: oklch(0.182 0.008 260);
+    --co-bg-surface: oklch(0.218 0.009 260);
+    --co-bg-subtle: oklch(0.200 0.008 260);
+    --co-bg-elevated: oklch(0.255 0.010 260);
+    --co-bg-overlay: oklch(0.288 0.011 260);
+    --co-bg-inverse: oklch(0.165 0.008 260);
+
+    /* Texto */
+    --co-fg-primary: oklch(0.930 0.004 260);
+    --co-fg-secondary: oklch(0.735 0.008 260);
+    --co-fg-muted: oklch(0.585 0.008 260);
+    --co-fg-disabled: oklch(0.450 0.007 260);
+    --co-fg-inverse: oklch(0.955 0.003 260);
+    --co-fg-link: oklch(0.740 0.110 245);
+
+    /* Bordes */
+    --co-border-subtle: oklch(1 0 0 / 0.075);
+    --co-border-default: oklch(1 0 0 / 0.115);
+    --co-border-control: oklch(1 0 0 / 0.165);
+
+    /* Marca, foco y scrim */
+    --co-brand: oklch(0.560 0.195 25);
+    --co-brand-hover: oklch(0.610 0.200 25);
+    --co-brand-soft: oklch(0.560 0.195 25 / 0.14);
+    --co-brand-fg: oklch(0.710 0.155 25);
+    --co-on-brand: oklch(0.990 0 0);
+    --co-focus: oklch(0.660 0.180 25);
+    --co-scrim: oklch(0.100 0.008 260 / 0.68);
+
+    /* Semánticos */
+    --co-success-fg: oklch(0.75 0.12 162);
+    --co-success-bg: oklch(0.75 0.12 162 / 0.11);
+    --co-success-border: oklch(0.75 0.12 162 / 0.24);
+    --co-warning-fg: oklch(0.79 0.12 78);
+    --co-warning-bg: oklch(0.79 0.12 78 / 0.10);
+    --co-warning-border: oklch(0.79 0.12 78 / 0.24);
+    --co-danger-fg: oklch(0.73 0.15 18);
+    --co-danger-bg: oklch(0.73 0.15 18 / 0.11);
+    --co-danger-border: oklch(0.73 0.15 18 / 0.26);
+    --co-info-fg: oklch(0.75 0.11 245);
+    --co-info-bg: oklch(0.75 0.11 245 / 0.11);
+    --co-info-border: oklch(0.75 0.11 245 / 0.24);
+
+    /* Data Viz CVD-safe (DESIGN.md §6) */
+    --co-data-1: oklch(0.545 0.150 255);
+    --co-data-2: oklch(0.700 0.155 161);
+    --co-data-3: oklch(0.680 0.140 76);
+    --co-data-4: oklch(0.700 0.164 285);
+    --co-data-5: oklch(0.535 0.155 333);
+    --co-data-muted: oklch(0.612 0.012 260);
+    --co-data-highlight: var(--co-brand);
+
+    /* Elevación: borde 1px + bisel superior + sombra sutil (DESIGN.md §8.3) */
+    --co-bevel: inset 0 1px 0 oklch(1 0 0 / 0.05);
+    --co-shadow-sm: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 2px oklch(0.100 0.008 260 / 0.40);
+    --co-shadow-md: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 8px 20px oklch(0.100 0.008 260 / 0.45);
+    --co-shadow-lg: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 24px 56px oklch(0.100 0.008 260 / 0.55);
+  }
+}
