@@ -36,7 +36,7 @@ Cuatro archivos de capa más un punto de entrada:
 | `01-primitives.css` | `co-tokens` | Primitivas crudas: escalas OKLCH, radios, espaciado, tipografía, `--co-z-*`. |
 | `02-semantic.css` | `co-tokens` | Tokens semánticos por tema (`[data-theme="light"]` / `[data-theme="dark"]`) según `DESIGN.md`. |
 | `03-legacy-bridge.css` | `co-legacy` | Mapeo **1:1 de todos los tokens v1** de CastelOmega a sus equivalentes v2. Ningún token v1 queda sin mapear. |
-| `04-base.css` | `co-base` | Base mínima: tipografía, `font-feature-settings`, `tabular-nums`, `:focus-visible`. |
+| `04-base.css` | `co-base` | Base mínima: tipografía, `font-feature-settings`, `tabular-nums`, `:focus-visible` e `isolation: isolate` en la raíz de la app (`#root` o `[data-co-app]`): contexto de apilado propio que exige Base UI para que los portales en `<body>` queden siempre por encima del contenido, tenga el `z-index` que tenga (Fase 2). |
 | `index.css` | — | Punto de entrada: declara el orden de `@layer` e importa los cuatro anteriores. |
 
 ---

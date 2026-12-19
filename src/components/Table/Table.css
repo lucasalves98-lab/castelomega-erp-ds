@@ -1,0 +1,158 @@
+@layer co-components {
+  .co-table-wrap {
+    --co-row-h: var(--co-density-row);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .co-table-wrap--scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .co-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--co-fg-primary);
+    font: var(--co-text-table);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-table--compact { --co-row-h: 34px; }
+  .co-table--default { --co-row-h: 40px; }
+
+  .co-table th,
+  .co-table td {
+    height: var(--co-row-h);
+    padding: 0 var(--co-density-pad-x);
+    border-bottom: 1px solid var(--co-border-subtle);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  /* Cabecera sticky (efectiva dentro de .co-table-wrap--scroll o del scroll de la página). */
+  .co-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 32px;
+    border-bottom-color: var(--co-border-default);
+    background: var(--co-bg-subtle);
+    color: var(--co-fg-secondary);
+    font: var(--co-text-control);
+    font-size: 12px;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  [data-theme="dark"] .co-table thead th {
+    background: var(--co-bg-elevated);
+  }
+
+  .co-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 -4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--co-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .co-table__num .co-table__sort {
+    flex-direction: row-reverse;
+  }
+
+  .co-table__sort-icon {
+    color: var(--co-fg-disabled);
+  }
+
+  /* En oscuro, --co-fg-disabled casi desaparece sobre la cabecera elevada:
+     el ↕ inactivo pasa a --co-fg-muted (legible) y el activo sigue en primary. */
+  [data-theme="dark"] .co-table__sort-icon {
+    color: var(--co-fg-muted);
+  }
+
+  .co-table__sort.co-table__sort--active {
+    color: var(--co-fg-primary);
+  }
+
+  .co-table__sort.co-table__sort--active .co-table__sort-icon {
+    color: var(--co-fg-primary);
+  }
+
+  @media (hover: hover) {
+    .co-table__sort:hover {
+      color: var(--co-fg-primary);
+    }
+
+    .co-table__sort:hover .co-table__sort-icon {
+      color: var(--co-fg-secondary);
+    }
+  }
+
+  .co-table__sort:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 1px;
+  }
+
+  .co-table__num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .co-table__mono {
+    white-space: nowrap;
+    font: var(--co-text-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  .co-table tbody tr {
+    transition: background-color var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  @media (hover: hover) {
+    .co-table--clickable tbody tr:hover {
+      background: var(--co-bg-subtle);
+      cursor: pointer;
+    }
+  }
+
+  .co-table--clickable tbody tr:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: -2px;
+  }
+
+  /* Fila seleccionada: tinte neutro + indicador activo de 2px (DESIGN.md §3.2). */
+  .co-table tbody tr[aria-selected="true"] {
+    background: var(--co-bg-subtle);
+  }
+
+  .co-table tbody tr[aria-selected="true"] > td:first-child {
+    box-shadow: inset 2px 0 0 var(--co-brand);
+  }
+
+  [data-theme="dark"] .co-table tbody tr[aria-selected="true"] {
+    background: var(--co-bg-elevated);
+  }
+
+  .co-table__empty {
+    height: auto !important;
+    padding: var(--co-space-6) var(--co-space-4) !important;
+    color: var(--co-fg-muted);
+    text-align: center !important;
+  }
+
+  .co-table__footer {
+    padding: var(--co-density-pad-y) var(--co-density-pad-x);
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+  }
+}

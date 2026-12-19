@@ -1,0 +1,149 @@
+@layer co-components {
+  .co-btn {
+    --co-btn-h: var(--co-density-control);
+    --co-btn-bg: var(--co-bg-surface);
+    --co-btn-fg: var(--co-fg-primary);
+    --co-btn-border: var(--co-border-control);
+    --co-btn-bg-hover: var(--co-bg-subtle);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--co-space-1-5);
+    flex: none;
+    height: var(--co-btn-h);
+    min-width: var(--co-btn-h);
+    margin: 0;
+    padding-inline: 12px;
+    border: 1px solid var(--co-btn-border);
+    border-radius: var(--co-radius-sm);
+    background: var(--co-btn-bg);
+    color: var(--co-btn-fg);
+    box-shadow: var(--co-bevel);
+    font: var(--co-text-control);
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--co-duration-fast) var(--co-ease-out),
+      border-color var(--co-duration-fast) var(--co-ease-out),
+      color var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  .co-btn--sm { --co-btn-h: var(--co-control-sm); padding-inline: 10px; gap: var(--co-space-1); }
+  .co-btn--md { --co-btn-h: var(--co-control-md); }
+  .co-btn--lg { --co-btn-h: var(--co-control-lg); padding-inline: 14px; }
+  .co-btn--block { display: flex; width: 100%; }
+  .co-btn--icon-only { padding-inline: 0; }
+
+  .co-btn__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .co-btn--primary {
+    --co-btn-bg: var(--co-brand);
+    --co-btn-fg: var(--co-on-brand);
+    --co-btn-border: var(--co-brand);
+    --co-btn-bg-hover: var(--co-brand-hover);
+  }
+
+  .co-btn--secondary {
+    --co-btn-bg: var(--co-bg-surface);
+  }
+
+  .co-btn--ghost {
+    --co-btn-bg: transparent;
+    --co-btn-fg: var(--co-fg-secondary);
+    --co-btn-border: transparent;
+    box-shadow: none;
+  }
+
+  .co-btn--subtle {
+    --co-btn-bg: var(--co-bg-subtle);
+    --co-btn-border: var(--co-border-subtle);
+    --co-btn-bg-hover: oklch(from var(--co-bg-subtle) calc(l - 0.03) c h);
+    box-shadow: none;
+  }
+
+  [data-theme="dark"] .co-btn--subtle {
+    --co-btn-bg: var(--co-bg-elevated);
+    --co-btn-bg-hover: var(--co-bg-overlay);
+  }
+
+  /* Destructivo: contorno rojo de error, nunca relleno saturado; siempre icono + verbo. */
+  .co-btn--danger {
+    --co-btn-bg: var(--co-bg-surface);
+    --co-btn-fg: var(--co-danger-fg);
+    --co-btn-border: var(--co-danger-border);
+    --co-btn-bg-hover: var(--co-danger-bg);
+  }
+
+  @media (hover: hover) {
+    .co-btn:hover:not(:disabled, [aria-disabled="true"]) {
+      background: var(--co-btn-bg-hover);
+    }
+
+    .co-btn--ghost:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--co-fg-primary);
+    }
+
+    .co-btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: var(--co-brand-hover);
+    }
+  }
+
+  .co-btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: translateY(0.5px);
+  }
+
+  .co-btn:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  /* Deshabilitado: SIEMPRE neutro (DESIGN.md §3.4), también el primario. */
+  .co-btn:disabled,
+  .co-btn[aria-disabled="true"] {
+    background: var(--co-bg-subtle);
+    border-color: var(--co-border-subtle);
+    color: var(--co-fg-disabled);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .co-btn--loading:disabled {
+    cursor: progress;
+    color: var(--co-btn-fg);
+    background: var(--co-btn-bg);
+    border-color: var(--co-btn-border);
+    opacity: 0.85;
+  }
+
+  .co-btn__trail {
+    margin-inline-start: 2px;
+  }
+
+  /* Spinner ------------------------------------------------------------ */
+  .co-spinner {
+    flex: none;
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--co-radius-full);
+    animation: co-spin 700ms linear infinite;
+  }
+
+  @keyframes co-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .co-spinner { animation-duration: 2s; }
+  }
+}

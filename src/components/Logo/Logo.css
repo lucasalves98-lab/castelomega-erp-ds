@@ -1,0 +1,53 @@
+@layer co-components {
+  .co-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--co-logo-h, 28px) * 0.3);
+    flex: none;
+    color: var(--co-fg-primary);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  img.co-logo {
+    width: auto;
+  }
+
+  .co-logo--stacked {
+    flex-direction: column;
+    gap: calc(var(--co-logo-h, 28px) * 0.08);
+  }
+
+  .co-logo--white {
+    color: var(--co-fg-inverse);
+  }
+
+  .co-logo--ink {
+    color: var(--co-logo-graphite);
+  }
+
+  /* En oscuro, «ink» sería ilegible: el wordmark sigue al tema. */
+  [data-theme="dark"] .co-logo--ink {
+    color: var(--co-fg-primary);
+  }
+
+  .co-logo__mark {
+    flex: none;
+    display: block;
+  }
+
+  .co-logo__word {
+    font-family: var(--co-font-display);
+    font-weight: var(--co-weight-medium);
+    font-size: calc(var(--co-logo-h, 28px) * 0.64);
+    letter-spacing: 0.01em;
+  }
+
+  .co-logo--stacked .co-logo__word {
+    font-size: calc(var(--co-logo-h, 28px) * 0.3);
+  }
+
+  .co-logo__word b {
+    font-weight: var(--co-weight-semibold);
+  }
+}

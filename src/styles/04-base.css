@@ -15,6 +15,14 @@
     text-size-adjust: 100%;
   }
 
+  /* Contexto de apilado propio para la app: ningún z-index del contenido
+     (p. ej. un contenedor con z-index: 9000) puede quedar por encima de los
+     portales de Dialog/Drawer/menús en <body> (recomendación de Base UI).
+     #root es la raíz del ERP (Vite); otros anfitriones usan [data-co-app]. */
+  :where(#root, [data-co-app]) {
+    isolation: isolate;
+  }
+
   /* Un subárbol con su propio tema recupera su color de texto. */
   :where([data-theme]) {
     color: var(--co-fg-primary);

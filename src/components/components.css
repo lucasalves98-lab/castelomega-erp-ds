@@ -1,0 +1,37 @@
+/*
+ * Componentes de CastelOmega DS v2 · capa co-components (y co-utilities).
+ * Se importa desde src/styles/index.css después de las cuatro capas base.
+ * El orden de capas lo fija index.css; repetirlo aquí es inocuo y protege
+ * a quien importe este archivo suelto.
+ */
+@layer co-tokens, co-legacy, co-base, co-components, co-utilities;
+
+@import "./_shared/shared.css";
+@import "./Icon/Icon.css";
+@import "./Logo/Logo.css";
+@import "./Field/Field.css";
+@import "./Button/Button.css";
+@import "./IconButton/IconButton.css";
+@import "./SegmentedControl/SegmentedControl.css";
+@import "./Select/Select.css";
+@import "./Combobox/Combobox.css";
+@import "./Checkbox/Checkbox.css";
+@import "./Tooltip/Tooltip.css";
+@import "./Dialog/Dialog.css";
+@import "./DropdownMenu/DropdownMenu.css";
+@import "./Popover/Popover.css";
+@import "./Toast/Toast.css";
+@import "./CommandPalette/CommandPalette.css";
+@import "./Badge/Badge.css";
+@import "./Tag/Tag.css";
+@import "./Alert/Alert.css";
+@import "./Stat/Stat.css";
+@import "./EmptyState/EmptyState.css";
+@import "./Card/Card.css";
+@import "./SectionHead/SectionHead.css";
+@import "./Tabs/Tabs.css";
+@import "./Stepper/Stepper.css";
+@import "./TopBar/TopBar.css";
+@import "./Table/Table.css";
+@import "./DataToolbar/DataToolbar.css";
+@import "./Chart/Chart.css";

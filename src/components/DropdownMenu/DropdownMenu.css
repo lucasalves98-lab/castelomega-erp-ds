@@ -1,0 +1,40 @@
+/* DropdownMenu · ContextMenu */
+@layer co-components {
+  .co-menu {
+    min-width: max(var(--anchor-width, 0px), 220px);
+  }
+
+  .co-menu__item {
+    cursor: default;
+  }
+
+  .co-menu__item--danger,
+  .co-menu__item--danger .co-option__icon {
+    color: var(--co-danger-fg);
+  }
+
+  .co-menu__item[data-highlighted] .co-option__icon {
+    color: var(--co-fg-primary);
+  }
+
+  .co-menu__item--danger[data-highlighted] {
+    background: var(--co-danger-bg);
+  }
+
+  .co-menu__check {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    flex: none;
+  }
+
+  .co-menu__group + .co-menu__group {
+    margin-top: 2px;
+    padding-top: 2px;
+    border-top: 1px solid var(--co-border-subtle);
+  }
+
+  .co-context-trigger {
+    display: block;
+  }
+}

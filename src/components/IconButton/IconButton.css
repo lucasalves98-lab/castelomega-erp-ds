@@ -1,0 +1,14 @@
+@layer co-components {
+  .co-icon-btn {
+    width: var(--co-btn-h);
+  }
+
+  .co-icon-btn--round {
+    border-radius: var(--co-radius-full);
+  }
+
+  .co-icon-btn[aria-pressed="true"] {
+    background: var(--co-bg-subtle);
+    color: var(--co-fg-primary);
+  }
+}

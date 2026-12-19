@@ -1,0 +1,164 @@
+/*
+ * Field + Control · base compartida de Input, Select y Combobox.
+ * Foco y error NUNCA se confunden (ajuste de auditoría Fase 1):
+ *   - foco  → anillo exterior `outline 2px var(--co-focus)` separado 2px del borde;
+ *   - error → borde rojo `--co-danger-fg` pegado al control + icono + mensaje.
+ */
+@layer co-components {
+  .co-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--co-space-1-5);
+    min-width: 0;
+  }
+
+  .co-field__label {
+    font: var(--co-text-control);
+    color: var(--co-fg-secondary);
+  }
+
+  .co-field__req {
+    margin-inline-start: 2px;
+    color: var(--co-danger-fg);
+  }
+
+  .co-field__hint {
+    font: var(--co-text-table);
+    font-size: 12px;
+    color: var(--co-fg-muted);
+  }
+
+  .co-field__error {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--co-space-1);
+    font: var(--co-text-table);
+    font-size: 12px;
+    color: var(--co-danger-fg);
+  }
+
+  .co-field__error .co-icon {
+    margin-top: 2px;
+  }
+
+  /* Control ----------------------------------------------------------- */
+  .co-control {
+    --co-control-h: var(--co-density-control);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--co-space-2);
+    min-width: 0;
+    height: var(--co-control-h);
+    padding-inline: 10px;
+    border: 1px solid var(--co-border-control);
+    border-radius: var(--co-radius-sm);
+    background: var(--co-bg-surface);
+    color: var(--co-fg-primary);
+    font: var(--co-text-control);
+    font-weight: var(--co-weight-regular);
+    transition: border-color var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  .co-control--sm { --co-control-h: var(--co-control-sm); }
+  .co-control--md { --co-control-h: var(--co-control-md); }
+  .co-control--lg { --co-control-h: var(--co-control-lg); }
+
+  .co-control--multiline {
+    height: auto;
+    min-height: calc(var(--co-control-h) * 2.5);
+    align-items: stretch;
+    padding: 6px 10px;
+  }
+
+  @media (hover: hover) {
+    .co-control:hover:not(.co-control--disabled, .co-control--invalid) {
+      border-color: oklch(from var(--co-fg-primary) l c h / 0.32);
+    }
+  }
+
+  /* Foco: anillo EXTERIOR separado 2px; el borde no cambia de color. */
+  .co-control:has(:focus-visible),
+  .co-control--focus {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  .co-control :focus-visible {
+    outline: none;
+  }
+
+  /* Error: borde rojo pegado, reservado a validación. */
+  .co-control--invalid,
+  .co-field--invalid .co-control {
+    border-color: var(--co-danger-fg);
+  }
+
+  .co-control--disabled,
+  .co-control:has(:disabled) {
+    background: var(--co-bg-subtle);
+    border-color: var(--co-border-subtle);
+    color: var(--co-fg-disabled);
+  }
+
+  .co-control__icon,
+  .co-control__chevron {
+    flex: none;
+    color: var(--co-fg-muted);
+  }
+
+  .co-control__chevron {
+    margin-inline-start: auto;
+    pointer-events: none;
+  }
+
+  .co-control__affix {
+    flex: none;
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+    white-space: nowrap;
+  }
+
+  .co-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  textarea.co-input {
+    resize: vertical;
+    line-height: 20px;
+  }
+
+  .co-input::placeholder {
+    color: var(--co-fg-muted);
+    opacity: 1;
+  }
+
+  .co-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .co-input--mono::placeholder {
+    font-family: var(--co-font-body);
+  }
+
+  .co-input--mono {
+    font: var(--co-text-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  .co-input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}

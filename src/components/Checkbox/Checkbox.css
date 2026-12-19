@@ -1,0 +1,177 @@
+/* Checkbox · Radio · Switch · RadioGroup */
+@layer co-components {
+  .co-check,
+  .co-switch {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--co-space-2);
+    min-height: 20px;
+    color: var(--co-fg-primary);
+    font: var(--co-text-body);
+    cursor: default;
+  }
+
+  .co-check--disabled {
+    color: var(--co-fg-disabled);
+  }
+
+  .co-check__box {
+    flex: none;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    padding: 0;
+    border: 1px solid oklch(from var(--co-fg-primary) l c h / 0.36);
+    border-radius: var(--co-radius-xs);
+    background: var(--co-bg-surface);
+    color: var(--co-bg-surface);
+    transition:
+      background-color var(--co-duration-fast) var(--co-ease-out),
+      border-color var(--co-duration-fast) var(--co-ease-out);
+  }
+
+  .co-check__box[data-checked],
+  .co-check__box[data-indeterminate] {
+    border-color: var(--co-fg-primary);
+    background: var(--co-fg-primary);
+  }
+
+  .co-check__indicator {
+    display: grid;
+    place-items: center;
+  }
+
+  .co-check__indicator[data-unchecked]:not([data-indeterminate]) {
+    visibility: hidden;
+  }
+
+  .co-check__box:focus-visible,
+  .co-radio__native:focus-visible,
+  .co-switch__track:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  .co-check__box[data-disabled],
+  .co-radio__native:disabled {
+    border-color: var(--co-border-default);
+    background: var(--co-bg-subtle);
+  }
+
+  .co-check__box[data-disabled][data-checked] {
+    background: var(--co-fg-disabled);
+    border-color: var(--co-fg-disabled);
+  }
+
+  .co-check__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .co-check__hint {
+    color: var(--co-fg-muted);
+    font: var(--co-text-table);
+    font-size: 12px;
+  }
+
+  /* Radio */
+  .co-radio__box {
+    border-radius: var(--co-radius-full);
+  }
+
+  .co-radio__box[data-checked] {
+    background: var(--co-bg-surface);
+  }
+
+  .co-radio__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--co-radius-full);
+    background: var(--co-fg-primary);
+  }
+
+  .co-radio__dot[data-unchecked] {
+    visibility: hidden;
+  }
+
+  .co-radio__native {
+    appearance: none;
+  }
+
+  .co-radio__native:checked {
+    border-color: var(--co-fg-primary);
+    background: radial-gradient(circle, var(--co-fg-primary) 0 3.5px, var(--co-bg-surface) 4px);
+  }
+
+  .co-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--co-space-2);
+    min-width: 0;
+  }
+
+  .co-choice-group__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--co-space-2);
+  }
+
+  .co-choice-group--inline .co-choice-group__items {
+    flex-flow: row wrap;
+    gap: var(--co-space-2) var(--co-space-4);
+  }
+
+  /* Switch */
+  .co-switch {
+    align-items: center;
+  }
+
+  .co-switch__track {
+    flex: none;
+    position: relative;
+    box-sizing: border-box;
+    width: 30px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid oklch(from var(--co-fg-primary) l c h / 0.30);
+    border-radius: var(--co-radius-full);
+    background: var(--co-bg-subtle);
+    transition: background-color var(--co-duration-base) var(--co-ease-out);
+  }
+
+  .co-switch__track[data-checked] {
+    border-color: var(--co-fg-primary);
+    background: var(--co-fg-primary);
+  }
+
+  .co-switch__track[data-disabled] {
+    opacity: 0.55;
+  }
+
+  .co-switch__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--co-radius-full);
+    background: var(--co-bg-surface);
+    box-shadow: 0 1px 2px oklch(0.2 0.01 260 / 0.3);
+    transition: transform var(--co-duration-base) var(--co-ease-out);
+  }
+
+  .co-switch__track[data-checked] .co-switch__thumb {
+    transform: translateX(12px);
+  }
+
+  [data-theme="dark"] .co-switch__track:not([data-checked]) .co-switch__thumb {
+    background: var(--co-fg-secondary);
+  }
+}

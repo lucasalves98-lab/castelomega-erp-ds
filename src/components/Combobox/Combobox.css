@@ -1,0 +1,41 @@
+@layer co-components {
+  .co-combobox {
+    padding-inline-end: 2px;
+  }
+
+  .co-combobox__btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--co-control-h) - 8px);
+    height: calc(var(--co-control-h) - 8px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--co-radius-xs);
+    background: transparent;
+    color: var(--co-fg-muted);
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .co-combobox__btn:hover {
+      background: var(--co-bg-subtle);
+      color: var(--co-fg-primary);
+    }
+  }
+
+  .co-combobox__btn:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 1px;
+  }
+
+  .co-combobox__popup .co-option__text {
+    white-space: normal;
+  }
+
+  .co-combobox__empty:not(:empty) {
+    padding: 10px 8px;
+    color: var(--co-fg-muted);
+  }
+}

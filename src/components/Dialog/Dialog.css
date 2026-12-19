@@ -1,0 +1,206 @@
+/* Dialog · Drawer · velo y paneles modales (Portal a document.body). */
+@layer co-components {
+  .co-dialog-backdrop,
+  .co-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--co-z-dialog);
+    min-height: 100dvh;
+    background: var(--co-scrim);
+    transition: opacity var(--co-duration-base) var(--co-ease-out);
+  }
+
+  /* Capa apilada (ya hay otra modal abierta debajo): el velo del hijo usa
+     ~62 % del alfa del scrim (oscuro 0.68 → 0.42 · claro 0.45 → 0.28) para no
+     hundir el diálogo padre en modo nocturno. */
+  .co-dialog-backdrop--stacked,
+  .co-drawer-backdrop--stacked {
+    background: oklch(from var(--co-scrim) l c h / calc(alpha * 0.62));
+  }
+
+  .co-dialog-backdrop[data-starting-style],
+  .co-dialog-backdrop[data-ending-style],
+  .co-drawer-backdrop[data-starting-style],
+  .co-drawer-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+
+  .co-dialog-viewport,
+  .co-drawer-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: var(--co-z-dialog);
+    display: grid;
+    pointer-events: none;
+  }
+
+  .co-dialog-viewport {
+    place-items: center;
+    padding: var(--co-space-4);
+  }
+
+  .co-dialog-viewport > *,
+  .co-drawer-viewport > * {
+    pointer-events: auto;
+  }
+
+  /* Panel común ------------------------------------------------------- */
+  .co-dialog,
+  .co-drawer {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--co-border-default);
+    background: var(--co-bg-overlay);
+    color: var(--co-fg-primary);
+    box-shadow: var(--co-shadow-lg);
+    font: var(--co-text-body);
+    outline: 0;
+  }
+
+  .co-dialog {
+    width: 100%;
+    max-height: calc(100dvh - 2 * var(--co-space-4));
+    border-radius: var(--co-radius-lg);
+    transition:
+      opacity var(--co-duration-base) var(--co-ease-out),
+      transform var(--co-duration-base) var(--co-ease-out);
+  }
+
+  .co-dialog--sm { max-width: 400px; }
+  .co-dialog--md { max-width: 560px; }
+  .co-dialog--lg { max-width: 760px; }
+
+  .co-dialog[data-starting-style],
+  .co-dialog[data-ending-style] {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+
+  /* El padre de un diálogo anidado retrocede un paso. */
+  .co-dialog[data-nested-dialog-open] {
+    transform: scale(0.98);
+    filter: brightness(0.97);
+  }
+
+  .co-dialog--inline {
+    max-height: none;
+    box-shadow: var(--co-shadow-md);
+  }
+
+  .co-dialog__head,
+  .co-drawer__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--co-space-3);
+    padding: 14px var(--co-space-4) 12px;
+    border-bottom: 1px solid var(--co-border-subtle);
+  }
+
+  .co-dialog__titles,
+  .co-drawer__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .co-dialog__title,
+  .co-drawer__title {
+    margin: 0;
+    font: var(--co-text-section-title);
+    font-size: 15px;
+    text-wrap: balance;
+  }
+
+  .co-dialog__desc,
+  .co-drawer__desc {
+    margin: 2px 0 0;
+    color: var(--co-fg-secondary);
+  }
+
+  .co-dialog__body,
+  .co-drawer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--co-space-4);
+    overscroll-behavior: contain;
+  }
+
+  .co-dialog__actions,
+  .co-drawer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--co-space-2);
+    padding: 12px var(--co-space-4);
+    border-top: 1px solid var(--co-border-subtle);
+    background: var(--co-bg-subtle);
+    border-radius: 0 0 var(--co-radius-lg) var(--co-radius-lg);
+  }
+
+  [data-theme="dark"] .co-dialog__actions,
+  [data-theme="dark"] .co-drawer__actions {
+    background: oklch(from var(--co-bg-overlay) calc(l - 0.02) c h);
+  }
+
+  /* Drawer ---------------------------------------------------------------- */
+  .co-drawer-viewport {
+    justify-items: end;
+  }
+
+  .co-drawer {
+    height: 100dvh;
+    width: min(var(--co-drawer-w, 480px), 100vw);
+    border-block: 0;
+    border-inline-end: 0;
+    transition: transform var(--co-duration-base) var(--co-ease-out);
+  }
+
+  .co-drawer--sm { --co-drawer-w: 360px; }
+  .co-drawer--md { --co-drawer-w: 480px; }
+  .co-drawer--lg { --co-drawer-w: 640px; }
+  .co-drawer--xl { --co-drawer-w: 880px; }
+
+  .co-drawer--left {
+    justify-self: start;
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--co-border-default);
+  }
+
+  .co-drawer--right[data-starting-style],
+  .co-drawer--right[data-ending-style] {
+    transform: translateX(100%);
+  }
+
+  .co-drawer--left[data-starting-style],
+  .co-drawer--left[data-ending-style] {
+    transform: translateX(-100%);
+  }
+
+  .co-drawer__actions {
+    border-radius: 0;
+  }
+
+  .co-drawer[data-nested-dialog-open] {
+    filter: brightness(0.97);
+  }
+
+  /* Micro-eyebrow 11px (único uppercase permitido, DESIGN.md §7). */
+  .co-eyebrow {
+    font: var(--co-text-micro-label);
+    color: var(--co-fg-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .co-dialog,
+    .co-drawer {
+      transition: none;
+    }
+  }
+}

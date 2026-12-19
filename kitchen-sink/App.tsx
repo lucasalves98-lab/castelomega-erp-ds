@@ -1,6 +1,7 @@
-import { ListBulletsIcon, MoonIcon, RowsIcon, SunIcon, SquaresFourIcon } from '@phosphor-icons/react';
+import { CubeIcon, ListBulletsIcon, MoonIcon, RowsIcon, SunIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { applyPrefs, type Density, type Prefs, type Theme, type View } from './lib/prefs';
+import { CATALOG_SECTIONS, ComponentsCatalog } from './pages/ComponentsCatalog';
 import { CONTRACT_SECTIONS, ContractPage } from './pages/ContractPage';
 import { TOKENS_SECTIONS, TokensGallery } from './pages/TokensGallery';
 import { Isotipo } from './ui/Isotipo';
@@ -8,6 +9,7 @@ import { Segmented } from './ui/Segmented';
 
 const VIEWS: readonly { value: View; label: string }[] = [
   { value: 'tokens', label: 'Tokens' },
+  { value: 'components', label: 'Componentes' },
   { value: 'contract', label: 'Contrato @ds' },
 ];
 
@@ -43,7 +45,7 @@ export function App({ initial }: { initial: Prefs }) {
     setPrefs(next);
   };
 
-  const sections = prefs.view === 'tokens' ? TOKENS_SECTIONS : CONTRACT_SECTIONS;
+  const sections = prefs.view === 'tokens' ? TOKENS_SECTIONS : prefs.view === 'components' ? CATALOG_SECTIONS : CONTRACT_SECTIONS;
   const active = useActiveSection(sections.map((s) => s.id));
   const revision = `${prefs.theme}:${prefs.density}`;
 
@@ -80,7 +82,13 @@ export function App({ initial }: { initial: Prefs }) {
                 window.scrollTo({ top: 0 });
               }}
             >
-              {v.value === 'tokens' ? <SquaresFourIcon size={16} aria-hidden /> : <ListBulletsIcon size={16} aria-hidden />}
+              {v.value === 'tokens' ? (
+                <SquaresFourIcon size={16} aria-hidden />
+              ) : v.value === 'components' ? (
+                <CubeIcon size={16} aria-hidden />
+              ) : (
+                <ListBulletsIcon size={16} aria-hidden />
+              )}
               <span>{v.label}</span>
             </button>
           ))}
@@ -119,7 +127,7 @@ export function App({ initial }: { initial: Prefs }) {
           </details>
         </aside>
         <main className="co-ks-main" id="contenido">
-          {prefs.view === 'tokens' ? <TokensGallery revision={revision} /> : <ContractPage />}
+          {prefs.view === 'tokens' ? <TokensGallery revision={revision} /> : prefs.view === 'components' ? <ComponentsCatalog /> : <ContractPage />}
         </main>
       </div>
     </div>

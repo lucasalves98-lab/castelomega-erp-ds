@@ -1,0 +1,69 @@
+@layer co-components {
+  .co-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    max-width: 100%;
+    height: 24px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--co-border-default);
+    border-radius: var(--co-radius-full);
+    background: var(--co-bg-surface);
+    color: var(--co-fg-secondary);
+    font: var(--co-text-control);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .co-tag__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .co-tag--selectable {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .co-tag--selectable:hover {
+      border-color: var(--co-border-control);
+      color: var(--co-fg-primary);
+    }
+  }
+
+  .co-tag--selected {
+    border-color: var(--co-fg-primary);
+    background: var(--co-bg-subtle);
+    color: var(--co-fg-primary);
+  }
+
+  .co-tag:focus-visible,
+  .co-tag__remove:focus-visible {
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  .co-tag__remove {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin: 0 -4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--co-radius-full);
+    background: transparent;
+    color: var(--co-fg-muted);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .co-tag__remove:hover {
+      background: var(--co-bg-subtle);
+      color: var(--co-fg-primary);
+    }
+  }
+}
