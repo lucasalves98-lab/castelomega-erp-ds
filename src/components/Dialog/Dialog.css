@@ -10,10 +10,12 @@
     transition: opacity var(--co-duration-base) var(--co-ease-out);
   }
 
-  /* Anidados: el segundo velo solo oscurece un poco más. */
-  .co-dialog-backdrop[data-nested],
-  .co-drawer-backdrop[data-nested] {
-    background: oklch(from var(--co-scrim) l c h / 0.18);
+  /* Capa apilada (ya hay otra modal abierta debajo): el velo del hijo usa
+     ~62 % del alfa del scrim (oscuro 0.68 → 0.42 · claro 0.45 → 0.28) para no
+     hundir el diálogo padre en modo nocturno. */
+  .co-dialog-backdrop--stacked,
+  .co-drawer-backdrop--stacked {
+    background: oklch(from var(--co-scrim) l c h / calc(alpha * 0.62));
   }
 
   .co-dialog-backdrop[data-starting-style],

@@ -17,7 +17,7 @@ export interface TopBarProps extends HTMLAttributes<HTMLElement> {
   product?: ReactNode | undefined;
   nav?: TopBarNavItem[] | undefined;
   actions?: ReactNode | undefined;
-  /** `inverse` (grafito, defecto heredado de v1) · `surface` (superficie clara con borde). */
+  /** `surface` (defecto: superficie + borde de 1px) · `inverse` (grafito, el aspecto de v1, solo explícito). */
   tone?: 'inverse' | 'surface' | undefined;
 }
 
@@ -26,7 +26,7 @@ export interface TopBarProps extends HTMLAttributes<HTMLElement> {
  * (indicador rojo de 2px en la activa, sin mayúsculas) y acciones. Sin
  * desborde a 1366px: la navegación cede y hace scroll horizontal propio.
  */
-export function TopBar({ logo, nav = [], actions, product, tone = 'inverse', className, ...rest }: TopBarProps) {
+export function TopBar({ logo, nav = [], actions, product, tone = 'surface', className, ...rest }: TopBarProps) {
   return (
     <header className={cx('co-topbar', `co-topbar--${tone}`, className)} data-theme={tone === 'inverse' ? 'dark' : undefined} {...rest}>
       <div className="co-topbar__brand">

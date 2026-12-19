@@ -30,7 +30,7 @@ Módulos cubiertos:
 
 ---
 
-## 3. Reglas duras de color — Opción A · Grafito Técnico (OKLCH)
+## 3. Reglas duras de color (Colors) — Opción A · Grafito Técnico (OKLCH)
 
 1. **Prohibido** `#000000` puro en fondos y `#ffffff` puro en texto sobre modo oscuro.
 2. **Regla del `< 3 %` de rojo CastelOmega (`H 25°`) por pantalla.** El rojo de marca queda reservado exclusivamente a:
@@ -42,6 +42,7 @@ Módulos cubiertos:
 4. **Botón primario deshabilitado siempre en estilo neutro:** `--co-bg-subtle` de fondo, `--co-border-subtle` de borde, `--co-fg-disabled` de texto. Jamás rojo lavado ni rosado.
 5. **`brand` ≠ `danger`.** `brand` vive en `H 25°`; `danger` vive en `H 18°` y **siempre** se acompaña de icono + verbo (nunca color solo).
 6. **Texto legible en todos los planos.** `--co-fg-primary`, `--co-fg-secondary`, `--co-fg-muted` y `--co-fg-link` contrastan `≥ 4.5:1` (WCAG AA) sobre `canvas`, `subtle`, `surface`, `elevated` y `overlay` en ambos temas; lo comprueba `tests/tokens.test.ts`. `--co-fg-disabled` queda exento (WCAG 1.4.3 excluye los controles deshabilitados). `--co-fg-muted` se oscureció en claro (`0.545 → 0.520`) y se aclaró en oscuro (`0.585 → 0.665`) para cumplirlo; el peor caso es `4.66:1` (claro sobre `subtle`, oscuro sobre `overlay`).
+7. **Escalones de jerarquía legibles.** Entre `primary` → `secondary` → `muted` hay al menos `1.5:1` de contraste en cada salto y en ambos temas, para que cabeceras de tabla y etiquetas de campo (`secondary`) se distingan de pistas y etiquetas del inspector (`muted`). En oscuro `--co-fg-secondary` sube `0.735 → 0.780` tras la auditoría de Fase 2 (escalones `1.63` / `1.52`; claro `2.16` / `1.54`). Lo comprueba `tests/tokens.test.ts`.
 
 ---
 
@@ -120,7 +121,7 @@ Módulos cubiertos:
 | Token | Valor |
 |---|---|
 | `--co-fg-primary` | `oklch(0.930 0.004 260)` |
-| `--co-fg-secondary` | `oklch(0.735 0.008 260)` |
+| `--co-fg-secondary` | `oklch(0.780 0.008 260)` |
 | `--co-fg-muted` | `oklch(0.665 0.008 260)` |
 | `--co-fg-disabled` | `oklch(0.450 0.007 260)` |
 | `--co-fg-inverse` | `oklch(0.955 0.003 260)` |
@@ -214,7 +215,7 @@ Aun así, la identidad nunca va solo en el color: leyenda a partir de 2 series y
 
 ---
 
-## 7. Tipografía
+## 7. Tipografía (Typography)
 
 | Familia | Uso exclusivo |
 |---|---|
@@ -258,7 +259,7 @@ Reglas:
 
 | Elemento | Altura |
 |---|---|
-| `TopBar` | `48px` |
+| `TopBar` | `48px` · `tone="surface"` por defecto (superficie + borde `1px`); `tone="inverse"` (grafito, el de v1) solo como prop explícita |
 | `WorkspaceBar` | `34px` |
 | `Stepper` | `26px` |
 | `CardHeader` | `36–38px` |
@@ -335,7 +336,7 @@ Drawer, Dialog y CommandPalette comparten nivel y se ordenan por el orden de su 
 
 ## 11. Puente legacy v1 → v2 (`03-legacy-bridge.css`)
 
-Las **80** variables de `CastelOmega/tokens.css` (v1) apuntan a un token `--co-*`; la lista completa vive en `src/tokens/legacy-map.ts` y la valida `tests/legacy-bridge.test.ts` contra la instantánea `tests/fixtures/v1-tokens.css`. Cambios de comportamiento deliberados:
+Las **80** variables del archivo de tokens de v1 (carpeta CastelOmega del repositorio CastelOmega-ERP) apuntan a un token `--co-*`; la lista completa vive en `src/tokens/legacy-map.ts` y la valida `tests/legacy-bridge.test.ts` contra la instantánea `tests/fixtures/v1-tokens.css`. Cambios de comportamiento deliberados:
 
 | v1 | v2 | Motivo |
 |---|---|---|
@@ -349,3 +350,38 @@ Las **80** variables de `CastelOmega/tokens.css` (v1) apuntan a un token `--co-*
 | `--control-sm/md/lg` (`32/40/56px`) | `28/32/36px` | Alturas ERP (§8.2). |
 | `--text-display-*`, `--text-heading-1/2` | `--co-text-page-title` | La escala de marketing no existe en el ERP. |
 | `--font-body` (Mulish), `--font-mono` (sistema) | Inter, JetBrains Mono | §7. |
+
+---
+
+## 12. Componentes (Components) — Fase 2
+
+Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y alturas salen de las secciones anteriores; aquí solo lo que no es un token.
+
+### 12.1 Capas flotantes
+
+- Todo lo flotante (`Dialog`, `Drawer`, `CommandPalette`, `Popover`, `DropdownMenu`, `ContextMenu`, `Select`, `Combobox`, `Tooltip`, `Toast`) va en Portal a `<body>` sobre `@base-ui/react`, apilado con `--co-z-*` (§10.4).
+- La raíz de la app (`#root` o `[data-co-app]`) lleva `isolation: isolate` (`04-base.css`): ningún `z-index` del contenido puede tapar un portal.
+- `Escape` cierra solo la capa superior activa: `Dialog`, `Drawer` y `CommandPalette` comparten una pila, estén o no anidados en el árbol de React. `active={false}` aparca la capa (oculta, sin foco atrapado, sin `Escape`) conservando su estado.
+- Velo de una capa apilada sobre otra modal: ~62 % del alfa de `--co-scrim` (oscuro `0.68 → 0.42`, claro `0.45 → 0.28`) para no hundir la capa de debajo.
+
+### 12.2 Controles y foco
+
+- Foco: anillo exterior `2px solid var(--co-focus)` con `outline-offset: 2px`; el borde del control no cambia.
+- Error de validación: borde `--co-danger-fg` pegado al control + icono + mensaje. Nunca se confunde con el foco.
+- Botón deshabilitado siempre neutro (§3.4); `danger` es contorno, no relleno saturado, y siempre lleva verbo.
+- `Input` y `Combobox` no tienen estado intermedio ni debounce: una ráfaga de escáner QR llega completa.
+
+### 12.3 Navegación y estructura
+
+- `TopBar`: `48px`, `tone="surface"` por defecto (superficie + borde `1px`, el indicador rojo de `2px` es el único acento); `tone="inverse"` (grafito, aspecto v1) solo como prop explícita.
+- `Tabs`: `34px`, indicador rojo de `2px`, etiquetas en `nowrap` con scroll horizontal propio (nunca parten en dos líneas a `390px`).
+- `Card`: cabecera fina de `36–38px` con icono lineal de `15px`; la prop `icon` de v1 ya no pinta tesela roja.
+- `Stepper`: `26px`, nodos de `18px`, paso actual con anillo de marca de `2px`; en contenedores `< 560px` solo el paso actual lleva etiqueta.
+
+### 12.4 Datos
+
+- `Table`: cada `<th>` ordenable escribe `aria-sort` (`ascending` · `descending` · `none`); columnas `align="right"` con `tabular-nums`; el `↕` inactivo va en `--co-fg-disabled` (claro) / `--co-fg-muted` (oscuro) y la columna ordenada en `--co-fg-primary`; fila seleccionada con indicador de `2px`.
+- `Badge`: `soft` (con icono en tonos de estado), `outline` y `dot`. `tone="brand"` de v1 se pinta neutro reforzado: el rojo de marca no es un estado.
+- `KeyValueList`: valores que parten por cualquier punto y badges que envuelven, para columnas de `240–272px`.
+- Importes y cifras con `formatNumber` (es-ES, millares siempre agrupados: `1.284,40 €`).
+

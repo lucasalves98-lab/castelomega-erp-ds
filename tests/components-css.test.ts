@@ -99,4 +99,17 @@ describe('CSS de componentes', () => {
     expect(root?.decls.get('isolation')).toBe('isolate');
     expect(root?.layer).toBe('co-base');
   });
+
+  it('Table: ↕ inactivo legible en oscuro (muted) y activo en primary', () => {
+    const css = parseCssFile('src/components/Table/Table.css');
+    expect(css.rules.find((r) => r.selectors.includes('[data-theme="dark"] .co-table__sort-icon'))?.decls.get('color')).toBe('var(--co-fg-muted)');
+    expect(css.rules.find((r) => r.selectors.includes('.co-table__sort.co-table__sort--active .co-table__sort-icon'))?.decls.get('color')).toBe('var(--co-fg-primary)');
+  });
+
+  it('velo de capa apilada al ~62 % del scrim (oscuro 0.68 → 0.42)', () => {
+    const css = parseCssFile('src/components/Dialog/Dialog.css');
+    const rule = css.rules.find((r) => r.selectors.includes('.co-dialog-backdrop--stacked'));
+    expect(rule?.decls.get('background')).toBe('oklch(from var(--co-scrim) l c h / calc(alpha * 0.62))');
+    expect(+(0.68 * 0.62).toFixed(2)).toBe(0.42);
+  });
 });

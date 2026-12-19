@@ -1,6 +1,6 @@
 /** Datos de ejemplo 100 % anonimizados para el catálogo (sin nombres reales). */
 import type { ReactNode } from 'react';
-import type { Command, ComboboxItem, TableColumn } from '@ds';
+import { formatNumber, type Command, type ComboboxItem, type TableColumn } from '@ds';
 
 export interface RmaRow {
   id: string;
@@ -25,10 +25,11 @@ export const RMA_ROWS: RmaRow[] = [
 ];
 
 export const STATUS_LABEL: Record<RmaRow['status'], string> = { P: 'Pendiente', X: 'Presupuestado', Y: 'Aceptado', R: 'Reparado' };
-export const STATUS_TONE = { P: 'neutral', X: 'info', Y: 'warning', R: 'success' } as const;
+export const STATUS_TONE = { P: 'neutral', X: 'info', Y: 'success', R: 'success' } as const;
 export const PRIORITY_LABEL: Record<RmaRow['priority'], string> = { 1: 'Máquina parada', 2: 'Urgente', 3: 'Normal', 4: 'Reparación directa' };
 
-export const eur = (n: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(n);
+/** Importe es-ES con millares siempre agrupados (1.284,40 €), igual que formatNumber del DS. */
+export const eur = (n: number) => `${formatNumber(n, 2)} €`;
 
 export const COMBO_ITEMS: ComboboxItem[] = [
   { value: '6SN1118-0DH21-0AA0', label: '6SN1118-0DH21-0AA0', description: 'SIMODRIVE 611 · tarjeta de regulación' },

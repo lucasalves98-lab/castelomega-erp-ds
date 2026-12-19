@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge, Button, CommandPalette, Dialog, Drawer, Input, KeyValueList, Table, layerStack, type TableSort,
 } from '@ds';
-import { RMA_ROWS, STATUS_LABEL, STATUS_TONE, PRIORITY_LABEL, makeCommands, rmaColumns } from './data';
+import { RMA_ROWS, STATUS_LABEL, STATUS_TONE, PRIORITY_LABEL, eur, makeCommands, rmaColumns } from './data';
 
 /** Lee en vivo dónde cuelgan los portales abiertos (para inspección visual). */
 function PortalReadout() {
@@ -97,7 +97,7 @@ export function StressBench() {
               <KeyValueList
                 items={[
                   { label: 'Referencia', value: '6SN1118-0DH21-0AA0', mono: true },
-                  { label: 'Mejor oferta', value: '1.284,40 €', numeric: true, mono: true },
+                  { label: 'Mejor oferta', value: eur(1284.4), numeric: true, mono: true },
                   { label: 'Plazo', value: '3 días hábiles' },
                   { label: 'Estado', value: <Badge tone="warning">Requiere aprobación</Badge> },
                 ]}

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  Button, Combobox, Dialog, Drawer, DropdownMenu, Input, Popover, Select, Table, Tabs, Tooltip, TooltipProvider, layerStack,
+  Button, Combobox, Dialog, Drawer, DropdownMenu, Input, Popover, Select, Table, Tabs, Tooltip, TooltipProvider, TopBar, layerStack,
   type TableColumn, type TableSort,
 } from '../src';
 import { parseCssFile } from './helpers/css';
@@ -145,6 +145,10 @@ describe('Pila real de Escape', () => {
     render(<Nested />);
     await screen.findByRole('dialog', { name: 'Hijo' });
     expect(layerStack()).toHaveLength(2);
+    // Velo del hijo más ligero (capa apilada); el del padre, completo.
+    const veils = [...document.querySelectorAll('.co-dialog-backdrop')];
+    expect(veils.filter((v) => v.classList.contains('co-dialog-backdrop--stacked'))).toHaveLength(1);
+    expect(veils.filter((v) => !v.classList.contains('co-dialog-backdrop--stacked'))).toHaveLength(1);
 
     await escape();
     await waitFor(() => expect(closeChild).toHaveBeenCalledTimes(1));
@@ -465,5 +469,17 @@ describe('Botón primario deshabilitado: estilo neutro (DESIGN.md §3.4)', () =>
     // la regla genérica aplica a .co-btn--primary porque tiene más especificidad que las variantes
     const primary = css.rules.find((r) => r.selectors.includes('.co-btn--primary'));
     expect(primary).toBeDefined();
+  });
+});
+
+describe('TopBar · tono por defecto', () => {
+  it('sin `tone` es `surface` (sin forzar tema); `inverse` solo explícito', () => {
+    const { container, rerender } = render(<TopBar product="Consola 360°" />);
+    const bar = container.querySelector('header')!;
+    expect(bar).toHaveClass('co-topbar--surface');
+    expect(bar).not.toHaveAttribute('data-theme');
+    rerender(<TopBar product="Consola 360°" tone="inverse" />);
+    expect(container.querySelector('header')).toHaveClass('co-topbar--inverse');
+    expect(container.querySelector('header')).toHaveAttribute('data-theme', 'dark');
   });
 });

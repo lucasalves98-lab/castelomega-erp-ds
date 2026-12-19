@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   Alert, Badge, BarChart, Button, Card, Checkbox, Combobox, ContextMenu, DataToolbar, Dialog, Drawer, DropdownMenu, EmptyState,
-  FilterChip, ICON_NAMES, Icon, IconButton, Input, KeyValueList, LineChart, Logo, Popover, Radio, RadioGroup, SectionHead,
+  FilterChip, formatNumber, ICON_NAMES, Icon, IconButton, Input, KeyValueList, LineChart, Logo, Popover, Radio, RadioGroup, SectionHead,
   SegmentedControl, Select, Skeleton, Sparkline, Stat, StatGrid, Stepper, Switch, Table, Tabs, Tag, Tooltip, TopBar, V1_ICONS,
   useToast, type TableSort,
 } from '@ds';
-import { COMBO_ITEMS, MONTHS, PRIORITY_LABEL, RMA_ROWS, STATUS_LABEL, STATUS_TONE, rmaColumns } from './catalog/data';
+import { COMBO_ITEMS, MONTHS, PRIORITY_LABEL, RMA_ROWS, STATUS_LABEL, STATUS_TONE, eur, rmaColumns } from './catalog/data';
 import { StressBench } from './catalog/StressBench';
 
 export const CATALOG_SECTIONS = [
@@ -134,7 +134,7 @@ function Forms() {
             <Input label="Nº de serie" mono placeholder="Escanea o escribe" value={serial} onChange={(e) => setSerial(e.target.value)} hint="Admite ráfagas de escáner QR" icon="scan-barcode" />
             <Input label="Horas reales" type="number" suffix="h" value={hours} onChange={(e) => setHours(e.target.value)} />
             <Input label="PO formal del cliente" required error="Falta el PO escrito: sin él no se puede pasar a Y." defaultValue="" placeholder="PO-…" />
-            <Input label="Importe" prefix="€" mono defaultValue="1.284,40" disabled />
+            <Input label="Importe" prefix="€" mono defaultValue={formatNumber(1284.4, 2)} disabled />
           </div>
         </Demo>
         <Demo label="Select (Base UI, Portal) y Combobox buscable" wide>
@@ -348,14 +348,14 @@ function Navigation() {
   return (
     <Card id="cat-navegacion" icon="sidebar" title="Estructura y navegación" eyebrow="TopBar · Tabs · Stepper · SectionHead · Card">
       <div className="co-ks-demos">
-        <Demo label='TopBar tone="inverse" (defecto heredado de v1)' wide>
+        <Demo label='TopBar tone="surface" (defecto ERP)' wide>
           <div className="co-ks-frame">
-            <TopBar logo={<Logo height={22} />} product="Consola 360°" nav={nav} actions={actions} tone="inverse" />
+            <TopBar logo={<Logo height={22} />} product="Consola 360°" nav={nav} actions={actions} />
           </div>
         </Demo>
-        <Demo label='TopBar tone="surface" (candidato a defecto ERP)' wide>
+        <Demo label='TopBar tone="inverse" (prop explícita, aspecto v1)' wide>
           <div className="co-ks-frame">
-            <TopBar logo={<Logo height={22} />} product="Consola 360°" nav={nav} actions={actions} tone="surface" />
+            <TopBar logo={<Logo height={22} />} product="Consola 360°" nav={nav} actions={actions} tone="inverse" />
           </div>
         </Demo>
         <Demo label="Tabs underline (nowrap + scroll horizontal en móvil)" wide>
@@ -470,11 +470,11 @@ function Data() {
           <KeyValueList
             items={[
               { label: 'Expediente', value: 'RMA-2026-0171', mono: true },
-              { label: 'Estado', value: <><Badge tone="warning">Aceptado</Badge><Badge variant="dot" tone="danger">Máquina parada</Badge><Badge tone="info">Envío conjunto</Badge></> },
+              { label: 'Estado', value: <><Badge tone="success">Aceptado</Badge><Badge variant="dot" tone="danger">Máquina parada</Badge><Badge tone="info">Envío conjunto</Badge></> },
               { label: 'Referencia', value: '6SL3120-1TE21-0AA3', mono: true },
               { label: 'Nº de serie', value: 'XAN905-001234-LONGSERIAL-0099', mono: true },
               { label: 'Ubicación WMS', value: '1A', mono: true },
-              { label: 'Importe', value: '2.410,00 €', mono: true, numeric: true },
+              { label: 'Importe', value: eur(2410), mono: true, numeric: true },
               { label: 'Teléfono', value: <a href="tel:+34900000000">+34 900 000 000</a> },
             ]}
           />

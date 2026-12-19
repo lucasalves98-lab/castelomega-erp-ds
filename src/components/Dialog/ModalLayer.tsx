@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { useRef, type ReactNode } from 'react';
-import { useLayer } from '../_shared/layers';
+import { layerStack, useLayer } from '../_shared/layers';
 import { cx } from '../_shared/utils';
 import { Icon } from '../Icon/Icon';
 
@@ -45,6 +45,8 @@ export function ModalLayer({
   const popupRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const foot = actions ?? footer;
+  // ¿Hay otra capa modal abierta debajo? (la pila se actualiza en el render de apertura)
+  const stacked = visible && layerStack().indexOf(layer.id) > 0;
 
   return (
     <BaseDialog.Root
@@ -64,7 +66,7 @@ export function ModalLayer({
       disablePointerDismissal={!dismissible}
     >
       <BaseDialog.Portal keepMounted={open && !active} className="co-layer-portal" data-co-layer={kind}>
-        <BaseDialog.Backdrop className={`co-${kind}-backdrop`} forceRender />
+        <BaseDialog.Backdrop className={cx(`co-${kind}-backdrop`, stacked && `co-${kind}-backdrop--stacked`)} data-stacked={stacked || undefined} forceRender />
         <BaseDialog.Viewport className={`co-${kind}-viewport`}>
           <BaseDialog.Popup
             ref={popupRef}

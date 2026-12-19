@@ -168,5 +168,13 @@ describe('Contraste de texto (WCAG AA, 4.5:1)', () => {
     it.each(cases)('%s sobre %s ≥ 4.5:1', (ink, plane) => {
       expect(contrastRatio(rgb(ink), rgb(plane))).toBeGreaterThanOrEqual(4.5);
     });
+
+    // DESIGN.md §3.7: escalones primary → secondary → muted distinguibles (≥ 1.5:1 cada salto).
+    it.each([
+      ['--co-fg-primary', '--co-fg-secondary'],
+      ['--co-fg-secondary', '--co-fg-muted'],
+    ] as const)('escalón %s → %s ≥ 1.5:1', (a, b) => {
+      expect(contrastRatio(rgb(a), rgb(b))).toBeGreaterThanOrEqual(1.5);
+    });
   });
 });

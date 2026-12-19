@@ -126,7 +126,7 @@
 
     /* Texto */
     --co-fg-primary: oklch(0.930 0.004 260);
-    --co-fg-secondary: oklch(0.735 0.008 260);
+    --co-fg-secondary: oklch(0.780 0.008 260);
     --co-fg-muted: oklch(0.665 0.008 260);
     --co-fg-disabled: oklch(0.450 0.007 260);
     --co-fg-inverse: oklch(0.955 0.003 260);

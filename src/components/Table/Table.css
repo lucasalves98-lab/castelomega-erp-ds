@@ -74,6 +74,12 @@
     color: var(--co-fg-disabled);
   }
 
+  /* En oscuro, --co-fg-disabled casi desaparece sobre la cabecera elevada:
+     el ↕ inactivo pasa a --co-fg-muted (legible) y el activo sigue en primary. */
+  [data-theme="dark"] .co-table__sort-icon {
+    color: var(--co-fg-muted);
+  }
+
   .co-table__sort.co-table__sort--active {
     color: var(--co-fg-primary);
   }
