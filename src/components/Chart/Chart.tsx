@@ -176,6 +176,9 @@ function tableFor(cats: string[], sers: ChartSeries[], unit: string | undefined,
 
 const titleText = (t: ReactNode, fallback: string) => (typeof t === 'string' ? t : fallback);
 
+/** Hueco del eje Y según su marca más larga: «15.000» no cabe en lo que ocupa «50». */
+const axisWidth = (sc: { ticks: number[]; dec: number }): number => Math.max(44, 16 + 7 * Math.max(...sc.ticks.map((t) => formatNumber(t, sc.dec).length)));
+
 /* ---------- BarChart ---------- */
 
 export interface BarChartProps extends Omit<ChartFrameProps, 'legend' | 'table'> {
@@ -265,7 +268,7 @@ export function BarChart({
       </svg>
     );
   } else {
-    const padL = 44;
+    const padL = axisWidth(sc);
     const padR = 8;
     const padT = 20;
     const padB = 30;
@@ -369,15 +372,15 @@ export function LineChart({
   const [hover, setHover] = useState<number | null>(null);
   const k = series.length;
   const showEnd = endLabels && k > 1 && k <= 4 && W > 420;
-  const padL = 44;
   const padR = showEnd ? 104 : 16;
   const padT = 16;
   const padB = 30;
   const H = height;
-  const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const vals = series.flatMap((s) => s.values).concat(target ? [target.value] : []);
   const sc = niceScale(yMin ?? Math.min(0, ...vals), Math.max(...vals));
+  const padL = axisWidth(sc);
+  const plotW = W - padL - padR;
   const n = labels.length;
   const xs = (i: number) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
   const ys = (v: number) => padT + plotH - ((v - sc.lo) / (sc.hi - sc.lo)) * plotH;

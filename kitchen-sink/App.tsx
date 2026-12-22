@@ -1,6 +1,6 @@
 import { MoonIcon, RowsIcon, SunIcon } from '@phosphor-icons/react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Icon, Logo } from '@ds';
+import { Button, EmptyState, Icon, Logo } from '@ds';
 import { VIEWS, applyPrefs, isDemo, type Density, type Prefs, type Theme, type View } from './lib/prefs';
 import { CATALOG_SECTIONS, ComponentsCatalog } from './pages/ComponentsCatalog';
 import { CONTRACT_SECTIONS, ContractPage } from './pages/ContractPage';
@@ -8,6 +8,7 @@ import { DemoCaseConsole } from './pages/DemoCaseConsole';
 import { DemoObjectsTable } from './pages/DemoObjectsTable';
 import { DemoQuotePricing } from './pages/DemoQuotePricing';
 import { DemoShell } from './pages/demo/DemoShell';
+import { can } from './pages/demo/roles';
 import { useWorkspace, type Workspace } from './pages/demo/useWorkspace';
 import { TOKENS_SECTIONS, TokensGallery } from './pages/TokensGallery';
 import { Segmented } from './ui/Segmented';
@@ -59,8 +60,8 @@ function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Works
   const [visited, setVisited] = useState<readonly View[]>([prefs.view]);
   if (!visited.includes(prefs.view)) setVisited([...visited, prefs.view]);
 
-  const openCase: Workspace['openCase'] = (record) => {
-    workspace.openCase(record);
+  const openCase = (code: string) => {
+    workspace.openCase(code);
     onPrefs({ view: 'case' });
   };
   const openCustomer = (name: string) => {
@@ -79,18 +80,31 @@ function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Works
       prefs={prefs}
       onPrefs={onPrefs}
       cases={workspace.tabs.flatMap((t) => (t.kind === 'case' ? [{ code: t.record.code, customer: t.record.customer.name }] : []))}
-      onOpenCase={(code) => openCase({ code })}
+      onOpenCase={openCase}
     >
       {view('case', <DemoCaseConsole workspace={workspace} onBack={() => onPrefs({ view: 'objects' })} />)}
       {view(
         'quote',
         <>
           <h1 className="co-sr-only">Presupuesto</h1>
-          <DemoQuotePricing active={prefs.view === 'quote'} />
+          {can(workspace.role, 'finance') ? (
+            <DemoQuotePricing active={prefs.view === 'quote'} />
+          ) : (
+            <EmptyState
+              icon="lock"
+              title={`${workspace.role} no ve presupuestos`}
+              description="Costes, márgenes y precios requieren un rol con permiso económico."
+              actions={
+                <Button variant="secondary" onClick={() => workspace.setRole('Dirección')}>
+                  Ver como Dirección
+                </Button>
+              }
+            />
+          )}
         </>,
         true,
       )}
-      {view('objects', <DemoObjectsTable onOpenCase={openCase} onOpenCustomer={openCustomer} />)}
+      {view('objects', <DemoObjectsTable onOpenCase={openCase} onOpenCustomer={openCustomer} finance={can(workspace.role, 'finance')} />)}
     </DemoShell>
   );
 }

@@ -49,9 +49,9 @@ El alias `@ds` expone la API pública. Las firmas de los componentes existentes 
 
 `TopBar`, `Card`, `Tabs`, `Table`, `Dialog`, `Stat`, `Badge`, `Tag`, `Alert`, `Stepper`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`, `Button`, `IconButton`, `Icon`, `Tooltip`, `SectionHead`, `ChartFrame`, `BarChart`, `LineChart`, `Sparkline`, `Logo`.
 
-### 3.2 Nuevos ERP v2 — 13
+### 3.2 Nuevos ERP v2 — 15
 
-`Drawer`, `DropdownMenu`, `ContextMenu`, `Popover`, `Combobox`, `CommandPalette`, `DataToolbar`, `FilterChip`, `KeyValueList`, `Toast`, `SegmentedControl`, `EmptyState`, `Skeleton`.
+`Drawer`, `DropdownMenu`, `ContextMenu`, `Popover`, `Combobox`, `CommandPalette`, `DataToolbar`, `FilterChip`, `KeyValueList`, `Toast`, `SegmentedControl`, `EmptyState`, `Skeleton`, `ProgressBar`, `Timeline`.
 
 ---
 

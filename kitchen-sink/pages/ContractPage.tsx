@@ -9,14 +9,14 @@ const EXISTING = [
 
 const NEW = [
   'Drawer', 'DropdownMenu', 'ContextMenu', 'Popover', 'Combobox', 'CommandPalette', 'DataToolbar', 'FilterChip', 'KeyValueList', 'Toast',
-  'SegmentedControl', 'EmptyState', 'Skeleton',
+  'SegmentedControl', 'EmptyState', 'Skeleton', 'ProgressBar', 'Timeline',
 ] as const;
 
 const FLOATING = new Set(['Dialog', 'Drawer', 'Popover', 'DropdownMenu', 'ContextMenu', 'Select', 'Combobox', 'Tooltip', 'CommandPalette', 'Toast']);
 
 export const CONTRACT_SECTIONS = [
   { id: 'existentes', label: 'Existentes (25)' },
-  { id: 'nuevos', label: 'Nuevos ERP v2 (13)' },
+  { id: 'nuevos', label: 'Nuevos ERP v2 (15)' },
 ] as const;
 
 function ComponentTable({ names, api }: { names: readonly string[]; api: string }) {
@@ -58,7 +58,7 @@ export function ContractPage() {
       <header className="co-ks-pagehead">
         <h1 className="co-ks-pagehead__title">Contrato @ds</h1>
         <p className="co-ks-pagehead__text">
-          Inventario de la API pública que fija CLAUDE.md §3. Fase 2: los 38 componentes están implementados sobre @base-ui/react y
+          Inventario de la API pública que fija CLAUDE.md §3. Los 40 componentes están implementados sobre @base-ui/react y
           @phosphor-icons/react; las firmas v1 las verifica tests/ds-contract.test.ts contra la instantánea del ERP.
         </p>
       </header>

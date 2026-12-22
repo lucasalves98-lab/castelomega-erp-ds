@@ -85,7 +85,7 @@ const EXISTING = [
 
 const NEW = [
   'Drawer', 'DropdownMenu', 'ContextMenu', 'Popover', 'Combobox', 'CommandPalette', 'DataToolbar', 'FilterChip', 'KeyValueList', 'Toast',
-  'SegmentedControl', 'EmptyState', 'Skeleton',
+  'SegmentedControl', 'EmptyState', 'Skeleton', 'ProgressBar', 'Timeline',
 ] as const;
 
 /** Exports de runtime que el ERP importa además de los 25 (inventario de src/**). */
@@ -106,8 +106,8 @@ describe('Contrato @ds · exports', () => {
     expect(ds[name], name).toBeDefined();
   });
 
-  it('25 + 13 = 38 componentes', () => {
-    expect(new Set([...EXISTING, ...NEW]).size).toBe(38);
+  it('25 + 15 = 40 componentes', () => {
+    expect(new Set([...EXISTING, ...NEW]).size).toBe(40);
   });
 
   it('Icon conserva `Icon.names` (v1)', () => {

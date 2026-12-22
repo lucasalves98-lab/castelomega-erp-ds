@@ -3,10 +3,8 @@ import {
   Badge, Button, Checkbox, DataToolbar, DropdownMenu, EmptyState, FilterChip, IconButton, Input, Popover, Select, Table, Tabs, formatNumber, useToast,
   type TableColumn, type TableSort,
 } from '@ds';
-import type { CaseRecord } from './demo/caseData';
 import { CodeLink } from './demo/CodeLink';
 import { useMediaQuery } from './demo/hooks';
-import { caseFromCode } from './demo/directory';
 import { OBJECTS, type ObjectColumn, type ObjectDef, type ObjectKey, type ObjectRow } from './demo/objectsData';
 
 type Filters = Record<string, string>;
@@ -16,12 +14,14 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 const sameFilters = (a: Filters, b: Filters) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
 
 interface DemoObjectsTableProps {
-  onOpenCase: (record: CaseRecord) => void;
+  onOpenCase: (code: string) => void;
   onOpenCustomer: (name: string) => void;
+  /** Importes, márgenes y crédito solo con permiso económico. */
+  finance: boolean;
 }
 
 /** Vista densa de los nueve objetos del ERP: Object Switcher, toolbar y tabla ordenable. */
-export function DemoObjectsTable({ onOpenCase, onOpenCustomer }: DemoObjectsTableProps) {
+export function DemoObjectsTable({ onOpenCase, onOpenCustomer, finance }: DemoObjectsTableProps) {
   const [current, setCurrent] = useState<ObjectKey>('expedientes');
   return (
     <div className="co-demo-objects">
@@ -35,7 +35,7 @@ export function DemoObjectsTable({ onOpenCase, onOpenCustomer }: DemoObjectsTabl
           label: o.label,
           count: o.rows.length,
           // Solo se monta la tabla del objeto activo.
-          ...(o.key === current ? { content: <ObjectView key={o.key} def={o} onOpenCase={onOpenCase} onOpenCustomer={onOpenCustomer} /> } : {}),
+          ...(o.key === current ? { content: <ObjectView key={o.key} def={o} onOpenCase={onOpenCase} onOpenCustomer={onOpenCustomer} finance={finance} /> } : {}),
         }))}
       />
     </div>
@@ -67,8 +67,9 @@ function cell(c: ObjectColumn, r: ObjectRow, open: (code: string, r: ObjectRow) 
   }
 }
 
-function ObjectView({ def, onOpenCase, onOpenCustomer }: { def: ObjectDef } & DemoObjectsTableProps) {
+function ObjectView({ def: full, onOpenCase, onOpenCustomer, finance }: { def: ObjectDef } & DemoObjectsTableProps) {
   const toast = useToast();
+  const def = useMemo(() => (finance ? full : { ...full, columns: full.columns.filter((c) => c.kind !== 'money' && c.kind !== 'percent') }), [full, finance]);
   const mobile = useMediaQuery('(max-width: 640px)');
   // En pantallas anchas todas las columnas tienen ancho: el sobrante se reparte en proporción.
   const wide = useMediaQuery('(min-width: 1600px)');
@@ -108,9 +109,9 @@ function ObjectView({ def, onOpenCase, onOpenCustomer }: { def: ObjectDef } & De
   const open = (code: string, r: ObjectRow) => {
     // Un presupuesto se edita dentro de su expediente.
     const caseCode = code.startsWith('PRE-') ? String(r['caseCode']) : code;
-    if (caseCode.startsWith('RMA-')) onOpenCase(caseFromCode(caseCode));
+    if (/^(RMA|COM|INT)-/.test(caseCode)) onOpenCase(caseCode);
     else if (code.startsWith('CLI-')) onOpenCustomer(String(r['name']));
-    else toast.add({ title: `${code} no tiene ficha en esta preview`, description: 'Los expedientes, presupuestos y clientes abren la Consola 360°.', tone: 'info' });
+    else toast.add({ title: `${code} no tiene ficha en esta preview`, description: 'Los casos, presupuestos y clientes abren la Consola 360°.', tone: 'info' });
   };
   const copy = async (code: string) => {
     try {

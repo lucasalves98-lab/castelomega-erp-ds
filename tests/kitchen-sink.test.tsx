@@ -46,11 +46,11 @@ describe('Kitchen Sink · shell', () => {
     expect(loadPrefs()).toMatchObject({ theme: 'dark', view: 'contract' });
   });
 
-  it('el conmutador de vistas muestra el contrato @ds con 25 + 13 componentes', () => {
+  it('el conmutador de vistas muestra el contrato @ds con 25 + 15 componentes', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Contrato @ds' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Contrato @ds' })).toBeInTheDocument();
-    expect(screen.getAllByText('Implementado')).toHaveLength(38);
+    expect(screen.getAllByText('Implementado')).toHaveLength(40);
   });
 
   it('el menú lateral enlaza todas las secciones de la galería', () => {

@@ -357,7 +357,7 @@ Las **80** variables del archivo de tokens de v1 (carpeta CastelOmega del reposi
 
 ## 12. Componentes (Components) — Fase 2
 
-Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y alturas salen de las secciones anteriores; aquí solo lo que no es un token.
+Reglas normativas de los 40 componentes de `@ds` (`src/components/`). Valores y alturas salen de las secciones anteriores; aquí solo lo que no es un token.
 
 ### 12.1 Capas flotantes
 
@@ -389,6 +389,8 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 
 - `Table`: cada `<th>` ordenable escribe `aria-sort` (`ascending` · `descending` · `none`); columnas `align="right"` con `tabular-nums`; el `↕` inactivo va en `--co-fg-disabled` (claro) / `--co-fg-muted` (oscuro) y la columna ordenada en `--co-fg-primary`; fila seleccionada con indicador de `2px`.
 - `Badge`: `soft` (con icono en tonos de estado), `outline` y `dot`. `tone="brand"` de v1 se pinta neutro reforzado: el rojo de marca no es un estado.
+- `ProgressBar`: pista de `6px` en `--co-border-default` y relleno `--co-data-1`; los tonos de estado solo cuando el valor cruza un umbral. El valor va siempre escrito en `mono` y el umbral es una marca vertical de `2px` con texto accesible.
+- `Timeline`: marcas de `24px` con icono de `14px` unidas por un hilo de `1px`; título, autor y hora en una línea y detalle debajo. El tono solo tiñe el icono. El orden lo decide quien la usa (en trazas de caso, lo último arriba).
 - `KeyValueList`: valores que parten por cualquier punto y badges que envuelven, para columnas de `240–272px`.
 - Importes y cifras con `formatNumber` (es-ES, millares siempre agrupados: `1.284,40 €`).
 
@@ -396,16 +398,16 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 
 ## 13. Patrones de consola (Patterns) — Fase 3
 
-Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo*.tsx`). No son componentes publicados de `@ds`: el contrato sigue en 38.
+Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo*.tsx`). No son componentes publicados de `@ds`: el contrato son los 40 de §12.
 
 ### 13.1 Armazón
 
 | Pieza | Medida | Regla |
 |---|---|---|
 | Sidebar | `208px` ↔ `52px` | Botón y atajo `[` (ignorado mientras se escribe). Ítem activo: icono `duotone` + indicador de `2px`. En `≤ 900px` pasa a `Drawer` izquierdo. |
-| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. Admite expedientes, casos (`CASO-…`) y fichas (`CLI · …`, `REF · …`). La pestaña activa siempre queda a la vista. |
+| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. Admite casos de cualquier tipo y fichas (`CLI · …`, `REF · …`). La pestaña activa siempre queda a la vista. |
 | Cabecera de expediente | `42px`, 1 línea | Eyebrow de serie, código en `page-title`, estados y `Volver`. No repite cliente ni referencia: viven en el inspector. |
-| Inspector izquierdo | `256px` ↔ rail `40px` | Cliente, equipo, Ownership y aviso de crédito. |
+| Inspector izquierdo | `256px` ↔ rail `40px` | Cliente con sus notas fijadas (máximo dos; el resto se cuenta), equipo, Ownership con cola y códigos anteriores, y aviso de crédito si el rol lo permite. |
 | Panel derecho | `272px` ↔ rail `40px` | Abierto en `≥ 1680px`; por debajo, rail + `Drawer`. Solo `Siguiente acción` y `Relacionados`. |
 | Contenedor | hasta `--co-container-max` | Nunca `1600px`. |
 
@@ -422,15 +424,21 @@ Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo
 - Filas a `34px`, códigos en `--co-fg-link`, estados con `Badge variant="dot"`, importes en `mono` a la derecha.
 - En `≤ 640px` quedan las columnas esenciales y los filtros se pliegan tras `Filtros (N)`.
 
-### 13.4 Fichas de cliente y de material
+### 13.4 Ciclos de caso y triaje
 
-- El nombre del cliente y la referencia del equipo son enlaces de registro: `--co-fg-link` más `ArrowSquareOut` de `12px` al pasar el ratón o con foco (siempre visible en táctil).
-- Abren una pestaña propia en la `WorkspaceBar`, o la enfocan si ya existe. El expediente de origen no se cierra; `Volver a RMA-…` y el cierre de la ficha regresan a él.
-- Cliente: cifras clave, contactos (rol, planta, email, teléfono), histórico, perfil fiscal y crédito. Material: reparabilidad, banda de precio `P25–P75`, stock WMS, expedientes con la misma referencia y ficha técnica.
+- El `Stepper` sigue al **tipo** de caso: sin categorizar (3 fases, `blocked` en `Triaje`), RMA (8), Oferta (6) y Soporte Técnico (5). Campo y Reclamación comparten el de RMA mientras negocio no defina el suyo.
+- La barra de triaje es un `Alert` compacto bajo el `Stepper`, solo mientras el caso espera una decisión: vincular contacto, categorizar, transferir y, en Soporte, la salida. Un único primario: el paso que desbloquea el siguiente. Desaparece al decidir.
+- La empresa sugerida por dominio se confirma siempre a mano. `+ Nueva empresa` está disponible aunque la búsqueda no coincida.
+- Transferir exige cola destino y motivo; ambos quedan en `Actividad`.
+- Categorizar o transformar es **el mismo caso**: cambia ciclo y código, el anterior pasa a `previousCodes` y se conservan emails, carpeta, muro y traza.
+- Lo que nace en Soporte lleva el chip `Origen: Soporte · TEC-03 · 45 min` (`Badge` `outline` con candado) y un registro de soporte congelado, sobre `--co-bg-subtle` y sin controles.
+
+### 13.5 Fichas 360° de cliente y de material
+
+- El nombre del cliente y la referencia del equipo son enlaces de registro: `--co-fg-link` más `ArrowSquareOut` de `12px` al pasar el ratón o con foco (siempre visible en táctil). Abren su pestaña o la enfocan; el caso de origen no se cierra.
+- Cliente, 6 pestañas: Resumen, Contactos, Datos de empresa, Casos, Presupuestos y Control y Facturación. Material, 5: Resumen técnico, Diagnóstico e IA, Casos y RMAs, Stock y Almacén, y Pricing y Facturación. Ninguna métrica económica fuera de la última.
+- **Roles.** `Ver como` en la cabecera. Sin permiso económico la pestaña y las columnas de dinero **no existen**: no se muestran vacías, tapadas ni deshabilitadas. Lo que un rol ve pero no puede editar lleva candado y dice quién puede.
+- Una misma cifra sale de un único origen: la facturación del listado, la de la ficha y la suma de su desglose coinciden (`tests/case-flow.test.ts`).
+- Tablas a `34px` con facetas en `Select` y búsqueda instantánea. En `≤ 640px` quedan código, estado y el dato que decide.
+- Todo dato de mercado lleva su antigüedad; por encima de 30 días, aviso.
 - Contenedor `≥ 1100px`: principal + lateral de `316px`; por debajo, una columna.
-
-### 13.5 Triaje de email entrante
-
-- Un caso con remitente desconocido entra con el Stepper en `blocked`, categoría `Sin categoría` y un `Alert` de aviso con el email y la empresa cuyo dominio coincide. Es una sugerencia: la empresa se confirma siempre a mano.
-- `Vincular / Crear contacto` es el único primario de la vista. Abre un `Dialog` con empresa (`Combobox`, con `+ Nueva empresa` siempre disponible aunque la búsqueda no coincida), datos del contacto y categoría obligatoria.
-- Al confirmar desaparece el aviso, cambia la categoría, el Stepper pasa a `active` y el contacto aparece en la ficha del cliente.

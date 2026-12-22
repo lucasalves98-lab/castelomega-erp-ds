@@ -18,7 +18,7 @@
  * verifica que cuelgan de <body>, que no desbordan y que Escape cierra solo
  * la capa superior. En las vistas críticas (Consola 360°, Presupuesto y
  * Objetos) añade las comprobaciones de scripts/audit-demos.mjs y guarda en
- * test-results/visual-fase3/ y visual-fase3-pulido/ las capturas de entrega. Guarda capturas en --out (por defecto test-results/visual).
+ * test-results/visual-fase3/ y visual-fase3-v2/ las capturas de entrega. Guarda capturas en --out (por defecto test-results/visual).
  * Cierra siempre el servidor y el navegador, también si algo falla.
  */
 import { copyFile, mkdir } from 'node:fs/promises';
@@ -40,8 +40,8 @@ const DELIVERABLES = [
   'case-console-1920x1080-dark', 'case-console-1920x1080-light', 'case-console-1366x768-dark', 'quote-pricing-1920x1080-dark', 'quote-pricing-2560x1440-light',
   'objects-table-1366x768-light', 'objects-table-1920x1080-dark', 'case-console-390x844-light', 'objects-table-390x844-dark',
 ];
-/** Capturas del pulido (Stepper, fichas y triaje), en test-results/visual-fase3-pulido/. */
-const POLISH = ['case-console-stepper-1920x1080-light', 'case-console-stepper-1920x1080-dark', 'case-console-customer-tab-1920x1080-light', 'case-console-material-and-triage-1920x1080-dark'];
+/** Capturas de la ampliación (triaje, fichas 360° y roles), en test-results/visual-fase3-v2/. */
+const EXTENSION = ['triage-soporte-1920x1080-dark', 'customer-overview-1920x1080-light', 'customer-contacts-drawer-1920x1080-dark', 'customer-finance-1920x1080-light', 'material-diagnosis-1920x1080-dark', 'material-pricing-stock-1920x1080-light'];
 const THEMES = ['light', 'dark'];
 const LAYERS = ['co-tokens', 'co-legacy', 'co-base', 'co-components', 'co-utilities'];
 
@@ -50,7 +50,7 @@ const outDir = resolve(outArg > -1 ? process.argv[outArg + 1] : 'test-results/vi
 const onlyArg = process.argv.indexOf('--view');
 const only = onlyArg > -1 ? process.argv[onlyArg + 1].split(',') : null;
 const deliverDir = resolve('test-results/visual-fase3');
-const polishDir = resolve('test-results/visual-fase3-pulido');
+const extensionDir = resolve('test-results/visual-fase3-v2');
 
 /** Se ejecuta dentro de la página. */
 function inspectPage(expectedLayers) {
@@ -105,6 +105,19 @@ let browser;
 let failures = 0;
 const report = [];
 
+const OPEN_DIALOGS = () => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length;
+/**
+ * Pulsa Escape y espera a que queden `expected` diálogos (la animación de
+ * salida dura más con la máquina cargada). Después comprueba que se mantiene:
+ * un Escape que cerrase dos capas también se detecta.
+ */
+async function escapeTo(page, expected) {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(([count, n]) => new Function(`return (${count})()`)() <= n, [String(OPEN_DIALOGS), expected], { timeout: 4000 }).catch(() => undefined);
+  await page.waitForTimeout(400);
+  return page.evaluate(OPEN_DIALOGS);
+}
+
 /** Abre, comprueba y fotografía una capa flotante. Devuelve problemas. */
 async function scenario(page, name, open, { close = 'Escape', expectLayers, shotOf } = {}) {
   const problems = [];
@@ -138,8 +151,7 @@ async function scenario(page, name, open, { close = 'Escape', expectLayers, shot
   if (expectLayers !== undefined && r.dialogs.length !== expectLayers) problems.push(`${name}: ${r.dialogs.length} diálogos visibles (esperados ${expectLayers})`);
   if (shotOf) await shotOf(name);
   if (close === 'Escape') {
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(250);
+    await escapeTo(page, 0);
   } else if (close) await close();
   return { problems, dialogs: r.dialogs };
 }
@@ -147,7 +159,7 @@ async function scenario(page, name, open, { close = 'Escape', expectLayers, shot
 try {
   await mkdir(outDir, { recursive: true });
   await mkdir(deliverDir, { recursive: true });
-  await mkdir(polishDir, { recursive: true });
+  await mkdir(extensionDir, { recursive: true });
   server = await preview({ preview: { port: 4173, strictPort: false, open: false }, logLevel: 'error' });
   const base = server.resolvedUrls?.local?.[0];
   if (!base) throw new Error('vite preview no expuso URL local');
@@ -185,7 +197,7 @@ try {
     let extra = '';
     if (demo) {
       const d = await auditDemo(page, { view, vp, capture: () => page.screenshot({ path: resolve(outDir, name) }), deliver: async (shot) => {
-        if (POLISH.includes(`${shot}-${tag}`)) await page.screenshot({ path: resolve(polishDir, `${shot}-${tag}.png`) });
+        if (EXTENSION.includes(`${shot}-${tag}`)) await page.screenshot({ path: resolve(extensionDir, `${shot}-${tag}.png`) });
       } });
       problems.push(...d.problems);
       extra = ` · ${d.info}`;
@@ -222,12 +234,9 @@ try {
         },
         { expectLayers: 2, shotOf: shot, close: null },
       );
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      const afterA = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      const afterA = await escapeTo(page, 1);
       if (afterA !== 1) a.problems.push(`drawer-dialog: tras un Escape quedan ${afterA} capas (esperada 1: el Drawer)`);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
+      await escapeTo(page, 0);
       // (b) Dialog hijo sobre Dialog padre
       const b = await scenario(
         page,
@@ -239,13 +248,9 @@ try {
         },
         { expectLayers: 2, shotOf: shot, close: null },
       );
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      const afterB = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      const afterB = await escapeTo(page, 1);
       if (afterB !== 1) b.problems.push(`dialog-dialog: tras un Escape quedan ${afterB} capas (esperada 1: el padre)`);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      const afterB2 = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      const afterB2 = await escapeTo(page, 0);
       if (afterB2 !== 0) b.problems.push(`dialog-dialog: tras dos Escape quedan ${afterB2} capas`);
       for (const run of [...runs, a, b]) problems.push(...run.problems);
 

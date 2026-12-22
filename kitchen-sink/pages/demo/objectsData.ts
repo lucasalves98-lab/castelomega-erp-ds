@@ -1,7 +1,7 @@
 /** Nueve objetos del ERP con datos ficticios y deterministas (misma semilla, mismas filas). */
 import type { StatusTone } from '@ds';
-import { CASES, linesFor } from './caseData';
-import { computeEconomics, type QuoteLine } from './quoteEngine';
+import { CASES } from './caseData';
+import { CUSTOMERS, LEDGER, OWNERS, at, billed, build, day, daysAgo, expedientes, int, intervenciones, money, num, ofertas, presupuestos } from './history';
 
 export type ObjectKey = 'expedientes' | 'ofertas' | 'presupuestos' | 'rfq' | 'compras' | 'albaranes' | 'campo' | 'clientes' | 'proveedores';
 
@@ -48,41 +48,7 @@ export interface ObjectDef {
   rows: ObjectRow[];
 }
 
-type Status = [label: string, tone: ObjectRow['tone'], scope: 'Abierto' | 'Cerrado'];
-
-/** Generador congruencial: estable entre recargas y entre navegadores. */
-function random(seed: number): () => number {
-  let s = seed;
-  return () => (s = (s * 48271) % 2147483647) / 2147483647;
-}
-
-const CUSTOMERS = ['Cliente Industrial 014', 'Distribuidor Norte 003', 'Mantenimiento Sur 021', 'Cliente Industrial 007', 'Distribuidor Este 011', 'Cliente Final 102', 'Cliente Industrial 032', 'Mantenimiento Centro 009', 'Distribuidor Levante 018', 'Cliente Final 087'];
 const SUPPLIERS = ['Proveedor 12', 'Proveedor 27', 'Proveedor 31', 'Proveedor 04', 'Proveedor 19', 'Taller externo 02', 'Taller externo 05'];
-/** Referencias de equipo con su precio de reparación habitual: los importes de cada expediente giran a su alrededor. */
-const REF_PRICE: Record<string, number> = {
-  '6SN1118-0DH21-0AA0': 1145, '6SL3120-1TE21-0AA3': 2480, 'A06B-6079-H106': 860, 'EVS9324-ES': 1890, '6SE7022-6TC61': 1320, '3RW4027-1BB14': 340, '6ES7138-4CA01-0AA0': 260, '1FK7063-5AF71-1KA0': 1680,
-};
-const REFS = Object.keys(REF_PRICE);
-const OWNERS = ['Comercial 01', 'Comercial 02', 'Comercial 03', 'Admin SAT 01'];
-const DEPTS = ['SAT Electrónica', 'SAT Electrónica', 'SAT Electrónica', 'Motores'];
-const PRIORITIES = ['Normal', 'Normal', 'Urgente', 'Máquina parada', 'Reparación directa'];
-
-const at = <T,>(list: readonly T[], r: () => number): T => list[Math.floor(r() * list.length)]!;
-const int = (r: () => number, min: number, max: number) => Math.floor(min + r() * (max - min + 1));
-const money = (r: () => number, min: number, max: number) => Math.round((min + r() * (max - min)) * 20) / 20;
-const daysAgo = (n: number): string => new Date(Date.UTC(2026, 11, 22) - Math.round(n) * 86_400_000).toISOString().slice(0, 10);
-const day = (r: () => number, back: number): string => daysAgo(int(r, 0, back));
-const plusDays = (iso: string, n: number): string => new Date(Date.parse(iso) + n * 86_400_000).toISOString().slice(0, 10);
-const num = (n: number, digits = 4) => String(n).padStart(digits, '0');
-
-function build(count: number, seed: number, statuses: readonly Status[], row: (i: number, r: () => number) => { code: string } & Record<string, string | number>): ObjectRow[] {
-  const r = random(seed);
-  return Array.from({ length: count }, (_, i) => {
-    const [status, tone, scope] = at(statuses, r);
-    const data = row(i, r);
-    return { status, tone, scope, ...data, id: data.code };
-  });
-}
 
 const OPEN_FACETS = [
   { key: 'scope', label: 'Situación' },
@@ -91,41 +57,6 @@ const OPEN_FACETS = [
 ];
 const ALL: SavedView = { id: 'all', label: 'Todos', filters: {} };
 const OPEN: SavedView = { id: 'open', label: 'Abiertos', filters: { scope: 'Abierto' } };
-
-export const expedientes = build(64, 11, [
-  ['Pend. presupuesto', 'warning', 'Abierto'], ['Pend. información', 'info', 'Abierto'], ['Pend. respuesta', 'warning', 'Abierto'], ['Aceptado', 'success', 'Abierto'],
-  ['Pend. material', 'info', 'Abierto'], ['Reparado', 'success', 'Abierto'], ['Finalizado', 'neutral', 'Cerrado'],
-], (i, r) => {
-  const known = CASES[i];
-  const reference = at(REFS, r);
-  const base = { code: `RMA-2026-${num(153 - i)}`, customer: at(CUSTOMERS, r), reference, priority: at(PRIORITIES, r), dept: at(DEPTS, r), owner: at(OWNERS, r), date: daysAgo(6 + (i - CASES.length) * 0.6), amount: money(r, 0.86 * REF_PRICE[reference]!, 1.14 * REF_PRICE[reference]!) };
-  return known
-    ? { ...base, code: known.code, customer: known.customer.name, reference: known.equipment.reference, priority: known.priority.label, dept: 'SAT Electrónica', owner: known.owners.commercial, status: known.status.label, tone: known.status.tone, scope: 'Abierto', date: '2026-12-17' }
-    : base;
-});
-
-const STEP: Record<string, number> = { 'Pend. información': 1, 'Pend. presupuesto': 2, 'Pend. respuesta': 3, Aceptado: 4, 'Pend. material': 5, Reparado: 6, Finalizado: 7 };
-export const stepOf = (row: ObjectRow): number => CASES.find((c) => c.code === row.code)?.step ?? STEP[row.status] ?? 0;
-
-/** Partidas de cada expediente: ya emitidas superan el suelo; en borrador, no. El importe de la fila sale de ellas. */
-export const LINES = new Map<string, QuoteLine[]>();
-for (const row of expedientes) {
-  const spread = (Number(row.code.slice(-2)) % 9) / 100;
-  const lines = CASES.find((c) => c.code === row.code)?.lines ?? linesFor(Number(row['amount']), stepOf(row) > 2 ? 0.7 + spread : 0.94 + spread);
-  LINES.set(row.code, lines);
-  row['amount'] = computeEconomics(lines).net;
-}
-
-/** Un presupuesto por expediente, con su mismo importe. Los de la demo conservan su número. */
-export const presupuestos = build(41, 37, [['', 'neutral', 'Abierto']], (i) => {
-  const code = `PRE-8-2026-${num(288 - i)}`;
-  const known = CASES.find((c) => c.quoteNumber === code);
-  const owner = expedientes.find((e) => e.code === known?.code) ?? expedientes[i + 5]!;
-  const econ = computeEconomics(LINES.get(owner.code)!);
-  const step = stepOf(owner);
-  const [status, tone] = step < 2 ? ['Borrador', 'neutral'] : step === 2 ? ['Bajo el suelo', 'warning'] : step === 3 ? ['Emitido', 'info'] : ['Aceptado', 'success'];
-  return { code, customer: owner['customer']!, caseCode: owner.code, status: status!, tone: tone!, scope: step > 3 ? 'Cerrado' : 'Abierto', margin: Number(((econ.margin ?? 0) * 100).toFixed(1)), owner: owner['owner']!, date: [daysAgo(1 + i * 0.6), plusDays(String(owner['date']), 2)].sort()[1]!, amount: econ.net };
-});
 
 /** Los clientes con expedientes conservan nombre, crédito y nº de abiertos; el resto es relleno. */
 const clientes = build(58, 101, [['Activo', 'success', 'Abierto'], ['Activo', 'success', 'Abierto'], ['Riesgo de crédito', 'warning', 'Abierto'], ['Inactivo', 'neutral', 'Cerrado']], (i, r) => {
@@ -141,6 +72,7 @@ const clientes = build(58, 101, [['Activo', 'success', 'Abierto'], ['Activo', 's
   const risk = credit >= 80;
   return {
     ...row, name, code: `CLI-1${name.slice(-3)}`, credit, tier: known?.customer.tier ?? row.tier, open: expedientes.filter((e) => e['customer'] === name && e.scope === 'Abierto').length,
+    amount: billed(LEDGER.filter((c) => c.customer === name)),
     status: risk ? 'Riesgo de crédito' : 'Activo', tone: risk ? 'warning' : 'success', scope: 'Abierto',
   };
 });
@@ -164,9 +96,7 @@ export const OBJECTS: readonly ObjectDef[] = [
   },
   {
     key: 'ofertas', label: 'Ofertas', noun: 'oferta', facets: OPEN_FACETS, views: [OPEN, ALL],
-    rows: build(23, 23, [['En estudio', 'info', 'Abierto'], ['Enviada', 'warning', 'Abierto'], ['Ganada', 'success', 'Cerrado'], ['Perdida', 'neutral', 'Cerrado']], (i, r) => ({
-      code: `COM-2026-${num(140 - i)}`, customer: at(CUSTOMERS, r), reference: at(REFS, r), via: at(['Nuevo', 'Rehabilitado', 'Intercambio'], r), owner: at(OWNERS, r), date: daysAgo(1 + i * 1.2), amount: money(r, 400, 9800),
-    })),
+    rows: ofertas,
     columns: [
       { key: 'code', header: 'Oferta', kind: 'code', width: 132, essential: true },
       { key: 'customer', header: 'Cliente', kind: 'text', essential: true },
@@ -242,9 +172,7 @@ export const OBJECTS: readonly ObjectDef[] = [
   },
   {
     key: 'campo', label: 'Campo', noun: 'intervención', facets: [OPEN_FACETS[0]!, OPEN_FACETS[1]!, { key: 'technician', label: 'Técnico' }], views: [OPEN, ALL],
-    rows: build(7, 97, [['Planificada', 'info', 'Abierto'], ['En curso', 'warning', 'Abierto'], ['Cerrada', 'success', 'Cerrado']], (i, r) => ({
-      code: `INT-2026-${num(58 - i)}`, customer: at(CUSTOMERS, r), service: at(['Puesta en marcha', 'Diagnóstico en planta', 'Sustitución de motor'], r), technician: at(['Técnico 03', 'Técnico 05', 'Técnico 08'], r), hours: int(r, 4, 32) / 2, date: daysAgo(i * 2), amount: money(r, 280, 2400),
-    })),
+    rows: intervenciones,
     columns: [
       { key: 'code', header: 'Intervención', kind: 'code', width: 126, essential: true },
       { key: 'customer', header: 'Cliente', kind: 'text', essential: true },

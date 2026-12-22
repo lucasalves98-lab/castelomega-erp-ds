@@ -1,19 +1,11 @@
 /** Datos de ejemplo 100 % ficticios para las vistas críticas (sin clientes ni equipos reales). */
-import type { IconName, StatusTone } from '@ds';
+import type { StatusTone } from '@ds';
+import type { CaseKind, LogEntry, Queue, SupportDraft, SupportRecord } from './caseFlow';
 import { itemsNet, type QuoteLine } from './quoteEngine';
 
 type Tone = StatusTone | 'neutral';
 
-export const CASE_STEPS: { label: string; icon: IconName }[] = [
-  { label: 'Entrada', icon: 'inbox' },
-  { label: 'Revisión', icon: 'file-search' },
-  { label: 'Presupuesto', icon: 'calculator' },
-  { label: 'Seguimiento', icon: 'message-square' },
-  { label: 'Pedido', icon: 'clipboard-check' },
-  { label: 'Taller / Compra', icon: 'wrench' },
-  { label: 'Expedición', icon: 'truck' },
-  { label: 'Cierre', icon: 'badge-check' },
-];
+/** Posición de «Presupuesto» en los ciclos de RMA y de Oferta. */
 export const QUOTE_STEP = 2;
 
 /** Precio de las partidas aceptado en el histórico de la referencia (banda P75), para DEFAULT_LINES. */
@@ -38,9 +30,49 @@ export function linesFor(net: number, cost: number): QuoteLine[] {
 export const anchorFor = (lines: readonly QuoteLine[], step: number): number =>
   step > QUOTE_STEP ? cents(itemsNet(lines)) : Math.round((itemsNet(lines) * PRICE_ANCHOR) / itemsNet(DEFAULT_LINES));
 
+export interface Mail {
+  id: string;
+  when: string;
+  from: string;
+  subject: string;
+  status: string;
+  tone: Tone;
+  body?: readonly string[];
+  attachment?: string;
+}
+export interface Doc {
+  id: string;
+  name: string;
+  kind: string;
+  date: string;
+  size: string;
+}
+export interface WallNote {
+  id: string;
+  who: string;
+  when: string;
+  text: string;
+}
+
 export interface CaseRecord {
+  /** Estable: no cambia aunque el caso adopte otro código. */
+  id: string;
   code: string;
-  series: string;
+  previousCodes: readonly string[];
+  kind: CaseKind;
+  originKind: 'soporte_tecnico' | null;
+  /** Trabajo de soporte en curso; al salir se congela en `supportRecord`. */
+  support: SupportDraft | null;
+  supportRecord: SupportRecord | null;
+  queue: Queue;
+  /** Email entrante de un contacto que aún no está en el directorio. */
+  sender: { email: string; suggested: string | null } | null;
+  /** Diagnóstico de taller, si ya hay revisión. */
+  findings: string | null;
+  emails: readonly Mail[];
+  documents: readonly Doc[];
+  wall: readonly WallNote[];
+  log: LogEntry[];
   status: { label: string; tone: Tone };
   priority: { label: string; tone: Tone; icon?: string };
   step: number;
@@ -52,9 +84,45 @@ export interface CaseRecord {
   lines: QuoteLine[];
 }
 
+export const EMPTY_EQUIPMENT: CaseRecord['equipment'] = { name: '', reference: '', serial: '', location: '' };
+
+const EMAILS: Mail[] = [
+  { id: 'e1', when: '21/12/2026 · 16:12', from: 'Cliente Industrial 014', subject: '¿Tenéis ya el presupuesto? Línea 2 parada', status: 'Sin responder', tone: 'warning', body: ['Buenas tardes: seguimos con la línea 2 parada. ¿Nos podéis pasar precio hoy? Si está antes de las 14:00 lo aprobamos en el momento.'] },
+  { id: 'e2', when: '18/12/2026 · 11:05', from: 'Admin SAT 01', subject: 'Acuse de recepción del equipo', status: 'Enviado', tone: 'success' },
+  { id: 'e3', when: '17/12/2026 · 09:38', from: 'Cliente Industrial 014', subject: 'Envío de tarjeta de regulación para reparar', status: 'Leído', tone: 'neutral' },
+];
+const DOCUMENTS: Doc[] = [
+  { id: 'd1', name: 'Informe de revisión D5.pdf', kind: 'Taller', date: '19/12/2026', size: '412 kB' },
+  { id: 'd2', name: 'Placa y embalaje (6 fotos).zip', kind: 'Recepción', date: '17/12/2026', size: '8,4 MB' },
+  { id: 'd3', name: 'Albarán de entrada ALB-2026-0412.pdf', kind: 'Logística', date: '17/12/2026', size: '96 kB' },
+];
+const WALL: WallNote[] = [
+  { id: 'w1', who: 'Técnico 03', when: '19/12 · 13:20', text: 'Dos drivers de puerta en corto y condensadores de bus al 60 %. El resto de la etapa mide bien.' },
+  { id: 'w2', who: 'Comercial 02', when: '19/12 · 15:02', text: 'El cliente acepta plazo de 4 días si confirmamos precio antes de las 12:00.' },
+];
+const ACTIVITY: LogEntry[] = [
+  { id: 'a1', when: '21/12 · 16:12', icon: 'mail', title: 'Email entrante: pide el presupuesto', actor: 'Cliente' },
+  { id: 'a2', when: '19/12 · 15:10', icon: 'file-text', title: 'Borrador PRE-8-2026-0285 creado', actor: 'Comercial 02' },
+  { id: 'a3', when: '19/12 · 13:20', icon: 'wrench', title: 'Revisión cerrada · 1,5 h', actor: 'Técnico 03' },
+  { id: 'a4', when: '17/12 · 12:41', icon: 'warehouse', title: 'Equipo ubicado en la estantería 2B', actor: 'Logística WMS' },
+  { id: 'a5', when: '17/12 · 09:40', icon: 'inbox', title: 'Expediente abierto', actor: 'Admin SAT 01' },
+];
+
 const BASE: CaseRecord = {
+  id: 'RMA-2026-0166',
   code: 'RMA-2026-0166',
-  series: 'Serie 8',
+  previousCodes: [],
+  kind: 'rma',
+  originKind: null,
+  support: null,
+  supportRecord: null,
+  queue: 'Admin SAT',
+  sender: null,
+  findings: 'Dos drivers IGBT de puerta en cortocircuito y condensadores de bus al 60 % de su capacidad. La tarjeta de regulación responde y el resto de la etapa mide dentro de tolerancia.',
+  emails: EMAILS,
+  documents: DOCUMENTS,
+  wall: WALL,
+  log: ACTIVITY,
   status: { label: 'Pend. presupuesto', tone: 'warning' },
   priority: { label: 'Máquina parada', tone: 'danger', icon: 'zap' },
   step: QUOTE_STEP,
@@ -66,9 +134,15 @@ const BASE: CaseRecord = {
   lines: DEFAULT_LINES,
 };
 
-/** Expediente de demo a partir de unos pocos datos (también para códigos abiertos desde Objetos). */
+/** Expediente de demo a partir de unos pocos datos; los textos de ejemplo se adaptan a su cliente y presupuesto. */
 export function makeCase(patch: Partial<CaseRecord> & { code: string }): CaseRecord {
-  return { ...BASE, quoteNumber: patch.code.replace(/^[A-Z]+-/, 'PRE-8-'), ...patch };
+  const record: CaseRecord = { ...BASE, id: patch.code, quoteNumber: patch.code.replace(/^[A-Z]+-/, 'PRE-8-'), ...patch };
+  const localize = (text: string) => text.replaceAll(BASE.customer.name, record.customer.name).replaceAll(BASE.quoteNumber, record.quoteNumber);
+  return {
+    ...record,
+    emails: record.emails.map((m) => ({ ...m, from: localize(m.from) })),
+    log: record.log.map((l) => ({ ...l, title: localize(l.title) })),
+  };
 }
 
 export const CASES: CaseRecord[] = [
@@ -150,29 +224,4 @@ export const SUPPLIER_OFFERS: SupplierOffer[] = [
   { id: 's1', supplier: 'Proveedor 12', portal: 'Canal oficial', condition: 'Nuevo', price: 1890, shipping: 0, days: 9, status: 'Respondida', tone: 'success' },
   { id: 's2', supplier: 'Proveedor 27', portal: 'Mercado UE', condition: 'Rehabilitado', price: 1240, shipping: 24.5, days: 4, status: 'Respondida', tone: 'success' },
   { id: 's3', supplier: 'Proveedor 31', portal: 'Stock internacional', condition: 'Usado', price: 780, shipping: 38, days: 12, status: 'Pendiente', tone: 'warning' },
-];
-
-export const EMAILS = [
-  { id: 'e1', when: '21/12/2026 · 16:12', from: 'Cliente Industrial 014', subject: '¿Tenéis ya el presupuesto? Línea 2 parada', status: 'Sin responder', tone: 'warning' as Tone },
-  { id: 'e2', when: '18/12/2026 · 11:05', from: 'Admin SAT 01', subject: 'Acuse de recepción del equipo', status: 'Enviado', tone: 'success' as Tone },
-  { id: 'e3', when: '17/12/2026 · 09:38', from: 'Cliente Industrial 014', subject: 'Envío de tarjeta de regulación para reparar', status: 'Leído', tone: 'neutral' as Tone },
-];
-
-export const DOCUMENTS = [
-  { id: 'd1', name: 'Informe de revisión D5.pdf', kind: 'Taller', date: '19/12/2026', size: '412 kB' },
-  { id: 'd2', name: 'Placa y embalaje (6 fotos).zip', kind: 'Recepción', date: '17/12/2026', size: '8,4 MB' },
-  { id: 'd3', name: 'Albarán de entrada ALB-2026-0412.pdf', kind: 'Logística', date: '17/12/2026', size: '96 kB' },
-];
-
-export const WALL = [
-  { id: 'w1', who: 'Técnico 03', when: '19/12 · 13:20', text: 'Dos drivers de puerta en corto y condensadores de bus al 60 %. El resto de la etapa mide bien.' },
-  { id: 'w2', who: 'Comercial 02', when: '19/12 · 15:02', text: 'El cliente acepta plazo de 4 días si confirmamos precio antes de las 12:00.' },
-];
-
-export const ACTIVITY = [
-  { id: 'a1', when: '21/12 · 16:12', icon: 'mail', text: 'Email entrante del cliente: pide el presupuesto' },
-  { id: 'a2', when: '19/12 · 15:10', icon: 'file-text', text: 'Borrador PRE-8-2026-0285 creado por Comercial 02' },
-  { id: 'a3', when: '19/12 · 13:20', icon: 'wrench', text: 'Revisión cerrada por Técnico 03 · 1,5 h' },
-  { id: 'a4', when: '17/12 · 12:41', icon: 'warehouse', text: 'Equipo ubicado en la estantería 2B' },
-  { id: 'a5', when: '17/12 · 09:40', icon: 'inbox', text: 'Expediente abierto por Admin SAT 01' },
 ];

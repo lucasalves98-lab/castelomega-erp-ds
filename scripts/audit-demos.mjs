@@ -67,7 +67,13 @@ export async function auditDemo(page, { view, vp, capture, deliver }) {
   const problems = [];
   const check = (ok, text) => ok || problems.push(text);
   const mobile = vp.width <= 900;
-  const settle = (ms = 250) => page.waitForTimeout(ms);
+  /** Pausa mínima y, después, a que terminen las animaciones finitas: los tiempos fijos fallan con la máquina cargada. */
+  const settle = async (ms = 250) => {
+    await page.waitForTimeout(ms);
+    await page
+      .waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity), undefined, { timeout: 4000 })
+      .catch(() => undefined);
+  };
   const button = (name) => page.getByRole('button', { name }).filter({ visible: true }).first();
 
   // El logo es `lazy`: con varias páginas a la vez puede llegar después de `networkidle`.
@@ -151,87 +157,221 @@ export async function auditDemo(page, { view, vp, capture, deliver }) {
     return `margen ${before} → ${after} % · Emitir activo`;
   };
 
-  /** Fichas de cliente y material, y triaje de un email de contacto no registrado. */
-  const auditRecords = async () => {
-    const nav = page.getByRole('navigation', { name: 'Registros abiertos' });
-    const tab = (name) => nav.getByRole('button', { name, exact: true });
-    const link = (name) => page.getByRole('link', { name, exact: true }).filter({ visible: true }).first();
-    const heading = (name) => page.getByRole('heading', { level: 1, name, exact: true });
-    const clean = async (name) => {
-      await settle(120);
-      const s = await page.evaluate(measure);
-      const x = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      check(x === 0 && s.tableScroll === 0 && s.badges.length === 0, `${name}: desbordamiento ${x}px, tabla ${s.tableScroll}px, badges ${s.badges.join()}`);
-      const share = await redShare(page, await page.screenshot());
-      check(share < 0.03, `${name}: rojo ${(share * 100).toFixed(2)} %`);
-    };
-    const openFrom = async (name) => {
-      await tab('RMA-2026-0166').click();
-      if (mobile) {
-        await button('Ficha').click();
-        await settle();
-      }
-      await link(name).click();
-      await settle();
-    };
-
-    const CLIENT = 'Cliente Industrial 014';
-    const REF = '6SN1118-0DH21-0AA0';
-    // Fuera los avisos de la prueba anterior: taparían la captura.
-    const toast = page.locator('[aria-label="Cerrar aviso"]'); // Base UI lo deja fuera del árbol accesible
-    while (await toast.count()) {
-      await toast.first().click();
-      await settle(400);
-    }
-    await openFrom(CLIENT);
-    check(await heading(CLIENT).isVisible(), 'el cliente no abre su ficha');
-    check((await page.getByRole('table', { name: 'Contactos de la empresa' }).locator('tbody tr').count()) === 3, 'la ficha no lista 3 contactos');
-    await clean('ficha de cliente');
-    await deliver('case-console-customer-tab');
-    await openFrom(REF);
-    check(await heading(REF).isVisible(), 'la referencia no abre su ficha');
-    await clean('ficha de material');
-    await openFrom(CLIENT);
-    check((await nav.locator('li').count()) === 7 && (await tab('RMA-2026-0166').count()) === 1, `se esperaban 7 pestañas con el expediente abierto; hay ${await nav.locator('li').count()}`);
-    const seen = await tab(`CLI · ${CLIENT}`).evaluate((e) => {
-      const [t, n] = [e.getBoundingClientRect(), e.closest('nav').getBoundingClientRect()];
-      return t.left >= n.left - 1 && t.right <= n.right + 1;
+  /* ── Triaje, transferencia, transformación y fichas 360° ─────────── */
+  const visible = (locator) => locator.filter({ visible: true });
+  const nav = page.getByRole('navigation', { name: 'Registros abiertos' });
+  const openTab = (name) => nav.getByRole('button', { name, exact: true });
+  const link = (name) => visible(page.getByRole('link', { name, exact: true })).first();
+  const heading = (name) => visible(page.getByRole('heading', { level: 1, name, exact: true }));
+  const section = (name) => visible(page.getByRole('tab', { name: new RegExp(`^${name}`) }));
+  const panel = () => page.locator('article:not([hidden]) .co-tabs__panel:not([hidden])').first();
+  const dismiss = async () => {
+    // Base UI deja el botón fuera del árbol accesible. El clic va directo al nodo: el aviso puede caducar mientras tanto.
+    await page.evaluate(() => document.querySelectorAll('[aria-label="Cerrar aviso"]').forEach((b) => b.click()));
+    await page.waitForFunction(() => document.querySelector('[aria-label="Cerrar aviso"]') === null, undefined, { timeout: 8000 });
+  };
+  const pick = async (trigger, item) => {
+    await button(trigger).click();
+    await page.getByRole('menuitem', { name: item, exact: true }).click();
+    await settle(120);
+  };
+  const choose = async (combo, option) => {
+    await combo.click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await settle(120);
+  };
+  /** Sin desbordes, badges recortados, exceso de rojo ni negro puro. */
+  const clean = async (name) => {
+    await settle(80);
+    const s = await page.evaluate(measure);
+    const x = await page.evaluate(() => {
+      const BLACK = /^(rgb\(0, 0, 0\)|oklch\(0 0 0\))$/;
+      const root = document.documentElement;
+      const all = [...document.querySelectorAll('body *')].filter((e) => e.getClientRects().length > 0);
+      return {
+        page: root.scrollWidth - root.clientWidth,
+        panel: Math.max(0, ...all.filter((e) => e.matches('.co-tabs__panel')).map((e) => e.scrollWidth - e.clientWidth)),
+        black: all.filter((e) => ['color', 'backgroundColor', 'borderTopColor'].some((p) => BLACK.test(getComputedStyle(e)[p]))).length,
+      };
     });
-    check(seen, 'la pestaña activa queda fuera de la vista');
+    check(x.page === 0 && x.panel === 0 && s.tableScroll === 0 && s.badges.length === 0, `${name}: página ${x.page}px, panel ${x.panel}px, tabla ${s.tableScroll}px, badges ${s.badges.join()}`);
+    check(x.black === 0, `${name}: ${x.black} elementos en negro puro`);
+    const share = await redShare(page, await page.screenshot());
+    check(share < 0.03, `${name}: rojo ${(share * 100).toFixed(2)} %`);
+  };
+  const openFrom = async (name) => {
+    await openTab('RMA-2026-0166').click();
+    if (mobile) {
+      await button('Ficha').click();
+      await settle();
+    }
+    await link(name).click();
+    await settle();
+  };
+  const viewAs = (role) => choose(visible(page.getByRole('combobox', { name: 'Ver como' })), `Ver como ${role}`);
 
+  const auditTriage = async () => {
+    // Email de un contacto sin registrar.
     await button('Email sin vincular').click();
-    const alert = page.getByText(/Contacto no registrado/).filter({ visible: true });
+    const alert = visible(page.getByText(/Contacto no registrado/));
     check((await alert.textContent()).replace(/\s+/g, ' ').includes('Contacto no registrado (j.garcia@cliente014.example) · Posible empresa detectada por dominio: Cliente Industrial 014'), 'texto del aviso de triaje');
     await clean('caso sin vincular');
     await button('Vincular / Crear contacto').click();
     await settle();
     await floating('[role="dialog"]', 'Dialog de vincular contacto');
-    const dialog = page.getByRole('dialog', { name: 'Vincular contacto' });
-    const company = dialog.getByRole('combobox', { name: 'Empresa' });
-    check((await company.inputValue()) === CLIENT, 'la empresa no viene preseleccionada');
+    const link014 = page.getByRole('dialog', { name: 'Vincular contacto' });
+    const company = link014.getByRole('combobox', { name: 'Empresa' });
+    check((await company.inputValue()) === 'Cliente Industrial 014', 'la empresa no viene preseleccionada');
     await company.press('Control+a');
     await company.pressSequentially('Talleres Nuevos');
     check((await company.inputValue()) === 'Talleres Nuevos' && (await page.getByRole('option', { name: '+ Nueva empresa: Talleres Nuevos' }).isVisible()), `alta de empresa: el campo tiene «${await company.inputValue()}»`);
     await company.press('Control+a');
     await company.pressSequentially('industrial 014');
-    await page.getByRole('option', { name: CLIENT }).click();
-    await dialog.getByRole('textbox', { name: /^Nombre/ }).fill('Julia García');
-    await dialog.getByRole('textbox', { name: 'Cargo' }).fill('Jefatura de turno');
-    await dialog.getByRole('textbox', { name: 'Planta' }).fill('Planta 1');
-    await dialog.getByRole('textbox', { name: 'Teléfono' }).fill('+34 900 003 014');
-    await dialog.getByRole('combobox', { name: /Categoría/ }).click();
-    await page.getByRole('option', { name: 'RMA', exact: true }).click();
-    await settle();
-    await deliver('case-console-material-and-triage');
-    await dialog.getByRole('button', { name: 'Vincular contacto' }).click();
+    await page.getByRole('option', { name: 'Cliente Industrial 014' }).click();
+    await link014.getByRole('textbox', { name: /^Nombre/ }).fill('Julia García');
+    await link014.getByRole('textbox', { name: 'Cargo' }).fill('Jefatura de turno');
+    await choose(link014.getByRole('combobox', { name: /^Planta/ }), 'Planta Norte');
+    await link014.getByRole('button', { name: 'Vincular contacto' }).click();
     await settle(400);
-    check((await dialog.count()) === 0 && (await alert.count()) === 0, 'tras vincular, el diálogo o el aviso siguen ahí');
-    check((await page.getByTestId('case-category').textContent()) === 'RMA', 'la categoría del caso no se actualiza');
-    await clean('caso vinculado');
-    await link(CLIENT).click();
+    check((await link014.count()) === 0 && (await alert.count()) === 0, 'tras vincular, el diálogo o el aviso siguen ahí');
+
+    // Transferencia con motivo obligatorio.
+    await button('Transferir').click();
     await settle();
-    check((await page.getByRole('table', { name: 'Contactos de la empresa' }).locator('tbody tr').first().textContent()).includes('Julia García'), 'el contacto nuevo no está en la ficha del cliente');
-    await clean('ficha con el contacto nuevo');
+    const transfer = page.getByRole('dialog', { name: 'Transferir a otra cola' });
+    await transfer.getByRole('button', { name: 'Transferir' }).click();
+    check(await transfer.getByText('Escribe el motivo del traspaso.').isVisible(), 'la transferencia no exige motivo');
+    await choose(transfer.getByRole('combobox', { name: /^Cola destino/ }), 'Taller Electrónica');
+    await transfer.getByRole('textbox', { name: /^Motivo/ }).fill('El fallo F29 lo valora un técnico');
+    await transfer.getByRole('button', { name: 'Transferir' }).click();
+    await settle();
+    await section('Actividad').click();
+    check((await panel().textContent()).includes('Transferido de Admin SAT a Taller Electrónica'), 'el traspaso no queda en Actividad');
+
+    // Categorizar como Soporte y avanzar hasta la derivación.
+    const cycle = () => visible(page.locator('.co-stepper__summary')).count().then(async (n) => (n ? (await visible(page.locator('.co-stepper__count')).textContent()).split('/')[1] : String(await visible(page.locator('.co-stepper--horizontal > li')).count())));
+    check((await cycle()) === '3', `ciclo sin categorizar: ${await cycle()} fases`);
+    await pick('Categorizar caso', 'Soporte técnico');
+    check((await cycle()) === '5' && (await heading('SUP-2026-0043').isVisible()), `ciclo de Soporte: ${await cycle()} fases`);
+    for (const next of ['Análisis técnico', 'Esperando cliente', 'Resolución / Derivación']) await button(`Pasar a ${next}`).click();
+    await dismiss();
+    await clean('soporte en derivación');
+
+    // El soporte de ejemplo se transforma en RMA; el recién creado, en Oferta.
+    await openTab('SUP-2026-0042').click();
+    await settle();
+    await deliver('triage-soporte');
+    const thread = async () => (await Promise.all(['Emails', 'Carpeta', 'Muro'].map((t) => section(t).textContent()))).join();
+    const before = await thread();
+    await pick('Transformar caso', 'RMA');
+    await settle();
+    await floating('[role="dialog"]', 'Dialog de transformar');
+    await page.getByRole('dialog').getByRole('button', { name: 'Transformar en RMA' }).click();
+    await settle(400);
+    check((await cycle()) === '8' && (await heading('RMA-2026-0187').isVisible()), `tras transformar en RMA: ${await cycle()} fases`);
+    check((await thread()) === before, 'la transformación pierde emails, carpeta o muro');
+    if (!mobile) check((await visible(page.getByTestId('case-origin')).textContent()) === 'Origen: Soporte · TEC-03 · 45 min', 'chip de origen');
+    const frozen = await panel().textContent();
+    check(frozen.includes('Convertido en RMA') && frozen.includes('SUP-2026-0042'), 'registro de soporte ausente en Actividad');
+    await dismiss();
+    await clean('RMA nacido en Soporte');
+    await openTab('SUP-2026-0043').click();
+    await pick('Transformar caso', 'Oferta');
+    const offer = page.getByRole('dialog', { name: 'Transformar en Oferta' });
+    await offer.getByRole('textbox', { name: /^Diagnóstico/ }).fill('Etapa de potencia dañada');
+    await offer.getByRole('textbox', { name: /^Gestión/ }).fill('El cliente prefiere un equipo nuevo');
+    await offer.getByRole('textbox', { name: /^Minutos/ }).fill('20');
+    await offer.getByRole('button', { name: 'Transformar en Oferta' }).click();
+    await settle(400);
+    check((await cycle()) === '6' && (await heading('COM-2026-0141').isVisible()), `tras transformar en Oferta: ${await cycle()} fases`);
+    await dismiss();
+  };
+
+  const auditCustomer = async () => {
+    const CLIENT = 'Cliente Industrial 014';
+    await openFrom(CLIENT);
+    check(await heading(CLIENT).isVisible(), 'el cliente no abre su ficha');
+    await clean('cliente · Resumen');
+    await deliver('customer-overview');
+
+    // Nota nueva fijada: aparece en el expediente.
+    await page.getByRole('textbox', { name: 'Nueva nota del cliente' }).fill('Cierran del 24 al 27/12');
+    await button('Añadir nota').click();
+    await openTab('RMA-2026-0166').click();
+    if (mobile) await button('Ficha').click();
+    await settle();
+    check(await visible(page.getByText('Cierran del 24 al 27/12')).first().isVisible(), 'la nota fijada no llega al expediente');
+    if (mobile) await page.keyboard.press('Escape');
+    await settle();
+    await openTab(`CLI · ${CLIENT}`).click();
+    const seen = await openTab(`CLI · ${CLIENT}`).evaluate((e) => {
+      const [t, n] = [e.getBoundingClientRect(), e.closest('nav').getBoundingClientRect()];
+      return t.left >= n.left - 1 && t.right <= n.right + 1;
+    });
+    check(seen, 'la pestaña activa queda fuera de la vista');
+
+    await section('Contactos').click();
+    await settle(120);
+    check((await panel().textContent()).includes('Julia García'), 'el contacto vinculado no está en el directorio');
+    await clean('cliente · Contactos');
+    await visible(page.getByRole('cell', { name: /^Nuria Costa/ })).click();
+    await settle();
+    await floating('[role="dialog"]', 'Drawer de contacto');
+    check((await page.getByRole('dialog', { name: 'Nuria Costa' }).getByRole('link', { name: 'RMA-2026-0187' }).count()) === 1, 'el caso transformado no aparece en su contacto');
+    await deliver('customer-contacts-drawer');
+    await page.keyboard.press('Escape');
+    await settle();
+    for (const name of ['Datos de empresa', 'Casos', 'Presupuestos', 'Control']) {
+      await section(name).click();
+      await clean(`cliente · ${name}`);
+      if (name === 'Control') await deliver('customer-finance');
+    }
+    await section('Datos de empresa').click();
+    await button('Editar ficha').click();
+    await page.getByRole('textbox', { name: /^NIF/ }).fill('B1');
+    await button('Guardar').click();
+    check(await visible(page.getByText(/NIF\/CIF completo/)).isVisible(), 'el NIF no se valida');
+    await clean('cliente · edición');
+    await page.getByRole('textbox', { name: /^NIF/ }).fill('B-12345678');
+    await button('Guardar').click();
+    await settle();
+    check((await panel().textContent()).includes('B-12345678'), 'la edición no se guarda');
+    await dismiss();
+
+    await section('Control').click();
+    await viewAs('Técnico Taller');
+    check((await section('Control').count()) === 0, 'Técnico Taller ve Control y Facturación');
+    for (const name of ['Resumen', 'Datos de empresa', 'Casos', 'Presupuestos']) {
+      await section(name).click();
+      await settle(80);
+      check(!(await panel().textContent()).includes('€'), `Técnico Taller ve importes en ${name}`);
+    }
+    check((await visible(page.getByRole('button', { name: /^(Editar ficha|Añadir contacto|Añadir nota)$/ })).count()) === 0, 'Técnico Taller puede editar');
+    await clean('cliente · Técnico Taller');
+    await viewAs('Dirección');
+  };
+
+  const auditMaterial = async () => {
+    const REF = '6SN1118-0DH21-0AA0';
+    await openFrom(REF);
+    check(await heading(REF).isVisible(), 'la referencia no abre su ficha');
+    for (const name of ['Resumen técnico', 'Diagnóstico', 'Casos y RMAs', 'Stock', 'Pricing']) {
+      await section(name).click();
+      await clean(`material · ${name}`);
+      if (name === 'Diagnóstico') await deliver('material-diagnosis');
+      if (name === 'Pricing') await deliver('material-pricing-stock');
+    }
+    await section('Casos y RMAs').click();
+    await visible(page.getByRole('searchbox', { name: 'Nº de serie o código' })).fill('T-J17040218');
+    check((await panel().locator('tbody tr').count()) === 2, 'la búsqueda por nº de serie no encuentra los dos casos del equipo');
+    await viewAs('Técnico Taller');
+    check((await section('Pricing').count()) === 0, 'Técnico Taller ve Pricing');
+    for (const name of ['Diagnóstico', 'Stock']) {
+      await section(name).click();
+      await settle(80);
+      check(!(await panel().textContent()).includes('€'), `Técnico Taller ve importes en ${name} de material`);
+    }
+    await viewAs('Dirección');
   };
 
   if (view === 'quote') return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${await auditQuote()}` };
@@ -241,14 +381,13 @@ export async function auditDemo(page, { view, vp, capture, deliver }) {
     expectSize('head', 'h', 42);
     expectSize(mobile ? 'summary' : 'stepper', 'h', 32);
     const nav = page.getByRole('navigation', { name: 'Registros abiertos' });
-    check((await nav.locator('li').count()) === 5 && (await nav.locator('[role="tablist"], [role="tab"]').count()) === 0, 'WorkspaceBar: se esperan 5 pestañas en <nav>, sin tablist');
+    check((await nav.locator('li').count()) === 6 && (await nav.locator('[role="tablist"], [role="tab"]').count()) === 0, 'WorkspaceBar: se esperan 6 pestañas en <nav>, sin tablist');
     const h1 = await page.getByRole('heading', { level: 1, name: 'RMA-2026-0166' }).evaluate((e) => {
       const s = getComputedStyle(e);
       return `${s.fontFamily.split(',')[0]} ${s.fontSize}`;
     });
     check(/Chakra Petch/.test(h1) && h1.endsWith(' 20px'), `código del expediente en ${h1}`);
 
-    await deliver('case-console-stepper');
     if (!mobile) {
       const path = await page.locator('.co-stepper--horizontal').filter({ visible: true }).evaluate((ol) => {
         const steps = [...ol.children];
@@ -293,8 +432,11 @@ export async function auditDemo(page, { view, vp, capture, deliver }) {
       const wall = await page.getByRole('textbox', { name: 'Nueva nota interna' }).filter({ visible: true }).count();
       check(wall === (tab === 'Muro' ? 1 : 0), `pestaña ${tab}: ${wall} muro(s) visibles`);
     }
-    await auditRecords();
-    return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${info} · fichas y triaje OK` };
+    await dismiss();
+    await auditTriage();
+    await auditCustomer();
+    await auditMaterial();
+    return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${info} · triaje, cliente, material y roles OK` };
   }
 
   // Objetos
