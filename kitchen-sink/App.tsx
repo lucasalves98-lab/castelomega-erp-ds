@@ -59,8 +59,12 @@ function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Works
   const [visited, setVisited] = useState<readonly View[]>([prefs.view]);
   if (!visited.includes(prefs.view)) setVisited([...visited, prefs.view]);
 
-  const openCase: Workspace['open'] = (record) => {
-    workspace.open(record);
+  const openCase: Workspace['openCase'] = (record) => {
+    workspace.openCase(record);
+    onPrefs({ view: 'case' });
+  };
+  const openCustomer = (name: string) => {
+    workspace.openCustomer(name);
     onPrefs({ view: 'case' });
   };
   const view = (name: View, content: ReactNode, page = false) =>
@@ -74,7 +78,7 @@ function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Works
     <DemoShell
       prefs={prefs}
       onPrefs={onPrefs}
-      cases={workspace.tabs.map((t) => ({ code: t.code, customer: t.customer.name }))}
+      cases={workspace.tabs.flatMap((t) => (t.kind === 'case' ? [{ code: t.record.code, customer: t.record.customer.name }] : []))}
       onOpenCase={(code) => openCase({ code })}
     >
       {view('case', <DemoCaseConsole workspace={workspace} onBack={() => onPrefs({ view: 'objects' })} />)}
@@ -86,7 +90,7 @@ function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Works
         </>,
         true,
       )}
-      {view('objects', <DemoObjectsTable onOpenCase={openCase} />)}
+      {view('objects', <DemoObjectsTable onOpenCase={openCase} onOpenCustomer={openCustomer} />)}
     </DemoShell>
   );
 }

@@ -63,13 +63,15 @@ function measure() {
  * Deja la vista como estaba al cargar para capturarla y después interactúa.
  * Devuelve la lista de problemas y las cifras para el informe.
  */
-export async function auditDemo(page, { view, vp, capture }) {
+export async function auditDemo(page, { view, vp, capture, deliver }) {
   const problems = [];
   const check = (ok, text) => ok || problems.push(text);
   const mobile = vp.width <= 900;
   const settle = (ms = 250) => page.waitForTimeout(ms);
   const button = (name) => page.getByRole('button', { name }).filter({ visible: true }).first();
 
+  // El logo es `lazy`: con varias páginas a la vez puede llegar después de `networkidle`.
+  await page.waitForFunction(() => [...document.querySelectorAll('img')].filter((i) => i.getClientRects().length > 0).every((i) => i.complete && i.naturalWidth > 0));
   const png = await capture();
   const red = await redShare(page, png);
   const m = await page.evaluate(measure);
@@ -82,6 +84,10 @@ export async function auditDemo(page, { view, vp, capture }) {
   check(m.tableScroll === 0, `scroll interno de tabla ${m.tableScroll}px`);
   check(m.badges.length === 0, `badges recortados: ${m.badges.join(', ')}`);
   expectSize('topbar', 'h', 48);
+  if (!mobile) {
+    const modules = await page.locator('.co-demo-side__nav .co-demo-side__item').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')));
+    check(modules.join('|') === 'Torre de control|Objetos|Colas vivas|Consola 360°|Taller|Almacén WMS|Expediciones|Campo|Analytics|Ajustes', `barra lateral: ${modules.join('|')}`);
+  }
   if (!mobile) {
     check(m.cut.length === 0, `celdas recortadas: ${m.cut.slice(0, 4).join(' | ')}`);
     expectSize('sidebar', 'w', 208);
@@ -145,19 +151,116 @@ export async function auditDemo(page, { view, vp, capture }) {
     return `margen ${before} → ${after} % · Emitir activo`;
   };
 
+  /** Fichas de cliente y material, y triaje de un email de contacto no registrado. */
+  const auditRecords = async () => {
+    const nav = page.getByRole('navigation', { name: 'Registros abiertos' });
+    const tab = (name) => nav.getByRole('button', { name, exact: true });
+    const link = (name) => page.getByRole('link', { name, exact: true }).filter({ visible: true }).first();
+    const heading = (name) => page.getByRole('heading', { level: 1, name, exact: true });
+    const clean = async (name) => {
+      await settle(120);
+      const s = await page.evaluate(measure);
+      const x = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      check(x === 0 && s.tableScroll === 0 && s.badges.length === 0, `${name}: desbordamiento ${x}px, tabla ${s.tableScroll}px, badges ${s.badges.join()}`);
+      const share = await redShare(page, await page.screenshot());
+      check(share < 0.03, `${name}: rojo ${(share * 100).toFixed(2)} %`);
+    };
+    const openFrom = async (name) => {
+      await tab('RMA-2026-0166').click();
+      if (mobile) {
+        await button('Ficha').click();
+        await settle();
+      }
+      await link(name).click();
+      await settle();
+    };
+
+    const CLIENT = 'Cliente Industrial 014';
+    const REF = '6SN1118-0DH21-0AA0';
+    // Fuera los avisos de la prueba anterior: taparían la captura.
+    for (let toast = button('Cerrar aviso'); await toast.count(); await settle()) await toast.click();
+    await openFrom(CLIENT);
+    check(await heading(CLIENT).isVisible(), 'el cliente no abre su ficha');
+    check((await page.getByRole('table', { name: 'Contactos de la empresa' }).locator('tbody tr').count()) === 3, 'la ficha no lista 3 contactos');
+    await clean('ficha de cliente');
+    await deliver('case-console-customer-tab');
+    await openFrom(REF);
+    check(await heading(REF).isVisible(), 'la referencia no abre su ficha');
+    await clean('ficha de material');
+    await openFrom(CLIENT);
+    check((await nav.locator('li').count()) === 7 && (await tab('RMA-2026-0166').count()) === 1, `se esperaban 7 pestañas con el expediente abierto; hay ${await nav.locator('li').count()}`);
+    const seen = await tab(`CLI · ${CLIENT}`).evaluate((e) => {
+      const [t, n] = [e.getBoundingClientRect(), e.closest('nav').getBoundingClientRect()];
+      return t.left >= n.left - 1 && t.right <= n.right + 1;
+    });
+    check(seen, 'la pestaña activa queda fuera de la vista');
+
+    await button('Email sin vincular').click();
+    const alert = page.getByText(/Contacto no registrado/).filter({ visible: true });
+    check((await alert.textContent()).replace(/\s+/g, ' ').includes('Contacto no registrado (j.garcia@cliente014.example) · Posible empresa detectada por dominio: Cliente Industrial 014'), 'texto del aviso de triaje');
+    await clean('caso sin vincular');
+    await button('Vincular / Crear contacto').click();
+    await settle();
+    await floating('[role="dialog"]', 'Dialog de vincular contacto');
+    const dialog = page.getByRole('dialog', { name: 'Vincular contacto' });
+    const company = dialog.getByRole('combobox', { name: 'Empresa' });
+    check((await company.inputValue()) === CLIENT, 'la empresa no viene preseleccionada');
+    await company.press('Control+a');
+    await company.pressSequentially('Talleres Nuevos');
+    check((await company.inputValue()) === 'Talleres Nuevos' && (await page.getByRole('option', { name: '+ Nueva empresa: Talleres Nuevos' }).isVisible()), `alta de empresa: el campo tiene «${await company.inputValue()}»`);
+    await company.press('Control+a');
+    await company.pressSequentially('industrial 014');
+    await page.getByRole('option', { name: CLIENT }).click();
+    await dialog.getByRole('textbox', { name: /^Nombre/ }).fill('Julia García');
+    await dialog.getByRole('textbox', { name: 'Cargo' }).fill('Jefatura de turno');
+    await dialog.getByRole('textbox', { name: 'Planta' }).fill('Planta 1');
+    await dialog.getByRole('textbox', { name: 'Teléfono' }).fill('+34 900 003 014');
+    await dialog.getByRole('combobox', { name: /Categoría/ }).click();
+    await page.getByRole('option', { name: 'RMA', exact: true }).click();
+    await settle();
+    await deliver('case-console-material-and-triage');
+    await dialog.getByRole('button', { name: 'Vincular contacto' }).click();
+    await settle(400);
+    check((await dialog.count()) === 0 && (await alert.count()) === 0, 'tras vincular, el diálogo o el aviso siguen ahí');
+    check((await page.getByTestId('case-category').textContent()) === 'RMA', 'la categoría del caso no se actualiza');
+    await clean('caso vinculado');
+    await link(CLIENT).click();
+    await settle();
+    check((await page.getByRole('table', { name: 'Contactos de la empresa' }).locator('tbody tr').first().textContent()).includes('Julia García'), 'el contacto nuevo no está en la ficha del cliente');
+    await clean('ficha con el contacto nuevo');
+  };
+
   if (view === 'quote') return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${await auditQuote()}` };
 
   if (view === 'case') {
     expectSize('workspace', 'h', 34);
     expectSize('head', 'h', 42);
-    expectSize(mobile ? 'summary' : 'stepper', 'h', 26);
-    const nav = page.getByRole('navigation', { name: 'Expedientes abiertos' });
+    expectSize(mobile ? 'summary' : 'stepper', 'h', 32);
+    const nav = page.getByRole('navigation', { name: 'Registros abiertos' });
     check((await nav.locator('li').count()) === 5 && (await nav.locator('[role="tablist"], [role="tab"]').count()) === 0, 'WorkspaceBar: se esperan 5 pestañas en <nav>, sin tablist');
     const h1 = await page.getByRole('heading', { level: 1, name: 'RMA-2026-0166' }).evaluate((e) => {
       const s = getComputedStyle(e);
       return `${s.fontFamily.split(',')[0]} ${s.fontSize}`;
     });
     check(/Chakra Petch/.test(h1) && h1.endsWith(' 20px'), `código del expediente en ${h1}`);
+
+    await deliver('case-console-stepper');
+    if (!mobile) {
+      const path = await page.locator('.co-stepper--horizontal').filter({ visible: true }).evaluate((ol) => {
+        const steps = [...ol.children];
+        const w = steps.map((li) => li.getBoundingClientRect().width);
+        return {
+          spread: Math.max(...w) - Math.min(...w),
+          cut: steps.map((li) => li.querySelector('.co-stepper__label')).filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent),
+          // Centro del icono frente al centro del segmento, sin contar el borde inferior.
+          off: Math.max(...steps.map((li) => { const s = li.getBoundingClientRect(); const i = li.querySelector('.co-stepper__icon').getBoundingClientRect(); return Math.abs(s.top + s.height / 2 - (i.top + i.height / 2)); })),
+          icons: steps.map((li) => li.querySelector('.co-stepper__icon').getAttribute('data-icon')).join(),
+          digits: /\d/.test(ol.textContent),
+        };
+      });
+      check(path.spread <= 1.5 && path.off <= 0.5 && path.cut.length === 0 && !path.digits, `stepper: ${JSON.stringify(path)}`);
+      check(path.icons === 'circle-check,circle-check,calculator,message-square,clipboard-check,wrench,truck,badge-check', `iconos del stepper: ${path.icons}`);
+    }
 
     if (mobile) {
       const text = (await page.locator('.co-stepper__summary').filter({ visible: true }).textContent()).replace(/\s+/g, ' ');
@@ -186,7 +289,8 @@ export async function auditDemo(page, { view, vp, capture }) {
       const wall = await page.getByRole('textbox', { name: 'Nueva nota interna' }).filter({ visible: true }).count();
       check(wall === (tab === 'Muro' ? 1 : 0), `pestaña ${tab}: ${wall} muro(s) visibles`);
     }
-    return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${info}` };
+    await auditRecords();
+    return { problems, info: `rojo ${(red * 100).toFixed(2)} % · ${info} · fichas y triaje OK` };
   }
 
   // Objetos

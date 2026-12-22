@@ -18,7 +18,7 @@
  * verifica que cuelgan de <body>, que no desbordan y que Escape cierra solo
  * la capa superior. En las vistas críticas (Consola 360°, Presupuesto y
  * Objetos) añade las comprobaciones de scripts/audit-demos.mjs y guarda en
- * test-results/visual-fase3/ las capturas de entrega. Guarda capturas en --out (por defecto test-results/visual).
+ * test-results/visual-fase3/ y visual-fase3-pulido/ las capturas de entrega. Guarda capturas en --out (por defecto test-results/visual).
  * Cierra siempre el servidor y el navegador, también si algo falla.
  */
 import { copyFile, mkdir } from 'node:fs/promises';
@@ -40,6 +40,8 @@ const DELIVERABLES = [
   'case-console-1920x1080-dark', 'case-console-1920x1080-light', 'case-console-1366x768-dark', 'quote-pricing-1920x1080-dark', 'quote-pricing-2560x1440-light',
   'objects-table-1366x768-light', 'objects-table-1920x1080-dark', 'case-console-390x844-light', 'objects-table-390x844-dark',
 ];
+/** Capturas del pulido (Stepper, fichas y triaje), en test-results/visual-fase3-pulido/. */
+const POLISH = ['case-console-stepper-1920x1080-light', 'case-console-stepper-1920x1080-dark', 'case-console-customer-tab-1920x1080-light', 'case-console-material-and-triage-1920x1080-dark'];
 const THEMES = ['light', 'dark'];
 const LAYERS = ['co-tokens', 'co-legacy', 'co-base', 'co-components', 'co-utilities'];
 
@@ -48,6 +50,7 @@ const outDir = resolve(outArg > -1 ? process.argv[outArg + 1] : 'test-results/vi
 const onlyArg = process.argv.indexOf('--view');
 const only = onlyArg > -1 ? process.argv[onlyArg + 1].split(',') : null;
 const deliverDir = resolve('test-results/visual-fase3');
+const polishDir = resolve('test-results/visual-fase3-pulido');
 
 /** Se ejecuta dentro de la página. */
 function inspectPage(expectedLayers) {
@@ -144,6 +147,7 @@ async function scenario(page, name, open, { close = 'Escape', expectLayers, shot
 try {
   await mkdir(outDir, { recursive: true });
   await mkdir(deliverDir, { recursive: true });
+  await mkdir(polishDir, { recursive: true });
   server = await preview({ preview: { port: 4173, strictPort: false, open: false }, logLevel: 'error' });
   const base = server.resolvedUrls?.local?.[0];
   if (!base) throw new Error('vite preview no expuso URL local');
@@ -180,7 +184,9 @@ try {
     const name = `${demo ?? view}-${tag}.png`;
     let extra = '';
     if (demo) {
-      const d = await auditDemo(page, { view, vp, capture: () => page.screenshot({ path: resolve(outDir, name) }) });
+      const d = await auditDemo(page, { view, vp, capture: () => page.screenshot({ path: resolve(outDir, name) }), deliver: async (shot) => {
+        if (POLISH.includes(`${shot}-${tag}`)) await page.screenshot({ path: resolve(polishDir, `${shot}-${tag}.png`) });
+      } });
       problems.push(...d.problems);
       extra = ` · ${d.info}`;
       if (DELIVERABLES.includes(`${demo}-${tag}`)) await copyFile(resolve(outDir, name), resolve(deliverDir, name));

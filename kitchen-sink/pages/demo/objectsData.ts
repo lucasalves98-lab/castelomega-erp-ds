@@ -1,6 +1,6 @@
 /** Nueve objetos del ERP con datos ficticios y deterministas (misma semilla, mismas filas). */
 import type { StatusTone } from '@ds';
-import { CASES, linesFor, makeCase, type CaseRecord } from './caseData';
+import { CASES, linesFor } from './caseData';
 import { computeEconomics, type QuoteLine } from './quoteEngine';
 
 export type ObjectKey = 'expedientes' | 'ofertas' | 'presupuestos' | 'rfq' | 'compras' | 'albaranes' | 'campo' | 'clientes' | 'proveedores';
@@ -58,7 +58,11 @@ function random(seed: number): () => number {
 
 const CUSTOMERS = ['Cliente Industrial 014', 'Distribuidor Norte 003', 'Mantenimiento Sur 021', 'Cliente Industrial 007', 'Distribuidor Este 011', 'Cliente Final 102', 'Cliente Industrial 032', 'Mantenimiento Centro 009', 'Distribuidor Levante 018', 'Cliente Final 087'];
 const SUPPLIERS = ['Proveedor 12', 'Proveedor 27', 'Proveedor 31', 'Proveedor 04', 'Proveedor 19', 'Taller externo 02', 'Taller externo 05'];
-const REFS = ['6SN1118-0DH21-0AA0', '6SL3120-1TE21-0AA3', 'A06B-6079-H106', 'EVS9324-ES', '6SE7022-6TC61', '3RW4027-1BB14', '6ES7138-4CA01-0AA0', '1FK7063-5AF71-1KA0'];
+/** Referencias de equipo con su precio de reparación habitual: los importes de cada expediente giran a su alrededor. */
+const REF_PRICE: Record<string, number> = {
+  '6SN1118-0DH21-0AA0': 1145, '6SL3120-1TE21-0AA3': 2480, 'A06B-6079-H106': 860, 'EVS9324-ES': 1890, '6SE7022-6TC61': 1320, '3RW4027-1BB14': 340, '6ES7138-4CA01-0AA0': 260, '1FK7063-5AF71-1KA0': 1680,
+};
+const REFS = Object.keys(REF_PRICE);
 const OWNERS = ['Comercial 01', 'Comercial 02', 'Comercial 03', 'Admin SAT 01'];
 const DEPTS = ['SAT Electrónica', 'SAT Electrónica', 'SAT Electrónica', 'Motores'];
 const PRIORITIES = ['Normal', 'Normal', 'Urgente', 'Máquina parada', 'Reparación directa'];
@@ -88,22 +92,23 @@ const OPEN_FACETS = [
 const ALL: SavedView = { id: 'all', label: 'Todos', filters: {} };
 const OPEN: SavedView = { id: 'open', label: 'Abiertos', filters: { scope: 'Abierto' } };
 
-const expedientes = build(64, 11, [
+export const expedientes = build(64, 11, [
   ['Pend. presupuesto', 'warning', 'Abierto'], ['Pend. información', 'info', 'Abierto'], ['Pend. respuesta', 'warning', 'Abierto'], ['Aceptado', 'success', 'Abierto'],
   ['Pend. material', 'info', 'Abierto'], ['Reparado', 'success', 'Abierto'], ['Finalizado', 'neutral', 'Cerrado'],
 ], (i, r) => {
   const known = CASES[i];
-  const base = { code: `RMA-2026-${num(153 - i)}`, customer: at(CUSTOMERS, r), reference: at(REFS, r), priority: at(PRIORITIES, r), dept: at(DEPTS, r), owner: at(OWNERS, r), date: daysAgo(6 + (i - CASES.length) * 0.6), amount: money(r, 180, 5200) };
+  const reference = at(REFS, r);
+  const base = { code: `RMA-2026-${num(153 - i)}`, customer: at(CUSTOMERS, r), reference, priority: at(PRIORITIES, r), dept: at(DEPTS, r), owner: at(OWNERS, r), date: daysAgo(6 + (i - CASES.length) * 0.6), amount: money(r, 0.86 * REF_PRICE[reference]!, 1.14 * REF_PRICE[reference]!) };
   return known
     ? { ...base, code: known.code, customer: known.customer.name, reference: known.equipment.reference, priority: known.priority.label, dept: 'SAT Electrónica', owner: known.owners.commercial, status: known.status.label, tone: known.status.tone, scope: 'Abierto', date: '2026-12-17' }
     : base;
 });
 
 const STEP: Record<string, number> = { 'Pend. información': 1, 'Pend. presupuesto': 2, 'Pend. respuesta': 3, Aceptado: 4, 'Pend. material': 5, Reparado: 6, Finalizado: 7 };
-const stepOf = (row: ObjectRow): number => CASES.find((c) => c.code === row.code)?.step ?? STEP[row.status] ?? 0;
+export const stepOf = (row: ObjectRow): number => CASES.find((c) => c.code === row.code)?.step ?? STEP[row.status] ?? 0;
 
 /** Partidas de cada expediente: ya emitidas superan el suelo; en borrador, no. El importe de la fila sale de ellas. */
-const LINES = new Map<string, QuoteLine[]>();
+export const LINES = new Map<string, QuoteLine[]>();
 for (const row of expedientes) {
   const spread = (Number(row.code.slice(-2)) % 9) / 100;
   const lines = CASES.find((c) => c.code === row.code)?.lines ?? linesFor(Number(row['amount']), stepOf(row) > 2 ? 0.7 + spread : 0.94 + spread);
@@ -112,7 +117,7 @@ for (const row of expedientes) {
 }
 
 /** Un presupuesto por expediente, con su mismo importe. Los de la demo conservan su número. */
-const presupuestos = build(41, 37, [['', 'neutral', 'Abierto']], (i) => {
+export const presupuestos = build(41, 37, [['', 'neutral', 'Abierto']], (i) => {
   const code = `PRE-8-2026-${num(288 - i)}`;
   const known = CASES.find((c) => c.quoteNumber === code);
   const owner = expedientes.find((e) => e.code === known?.code) ?? expedientes[i + 5]!;
@@ -122,28 +127,23 @@ const presupuestos = build(41, 37, [['', 'neutral', 'Abierto']], (i) => {
   return { code, customer: owner['customer']!, caseCode: owner.code, status: status!, tone: tone!, scope: step > 3 ? 'Cerrado' : 'Abierto', margin: Number(((econ.margin ?? 0) * 100).toFixed(1)), owner: owner['owner']!, date: [daysAgo(1 + i * 0.6), plusDays(String(owner['date']), 2)].sort()[1]!, amount: econ.net };
 });
 
-const PRIORITY: Record<string, CaseRecord['priority']> = Object.fromEntries(CASES.map((c) => [c.priority.label, c.priority]));
-
-/** Ficha completa de un expediente del listado, coherente con lo que mostraba su fila. */
-export function caseFromCode(code: string): CaseRecord {
-  const known = CASES.find((c) => c.code === code);
-  const row = expedientes.find((e) => e.code === code);
-  if (known || !row) return known ?? makeCase({ code });
-  const base = makeCase({ code });
-  const text = (k: string) => String(row[k]);
-  return {
-    ...base,
-    status: { label: row.status, tone: row.tone },
-    priority: PRIORITY[text('priority')] ?? base.priority,
-    step: stepOf(row),
-    lines: LINES.get(code)!,
-    customer: { ...base.customer, name: text('customer'), contact: 'Compras', phone: '+34 900 000 000', email: 'compras@cliente.example' },
-    equipment: { ...base.equipment, name: 'Equipo industrial', reference: text('reference'), serial: `SN-${code.slice(-4)}` },
-    owners: { ...base.owners, commercial: text('owner'), since: text('date').split('-').reverse().join('/') },
-    credit: { used: 1800, limit: 12000 },
-    quoteNumber: String(presupuestos.find((q) => q['caseCode'] === code)?.code ?? base.quoteNumber),
+/** Los clientes con expedientes conservan nombre, crédito y nº de abiertos; el resto es relleno. */
+const clientes = build(58, 101, [['Activo', 'success', 'Abierto'], ['Activo', 'success', 'Abierto'], ['Riesgo de crédito', 'warning', 'Abierto'], ['Inactivo', 'neutral', 'Cerrado']], (i, r) => {
+  const n = 58 - i;
+  const row = {
+    code: `CLI-${num(1000 + n)}`, name: `${at(['Cliente Industrial', 'Distribuidor', 'Mantenimiento', 'Cliente Final'], r)} ${num(n, 3)}`, tier: at(['Final recurrente', 'Final top', 'Distribuidor', 'Mantenimiento'], r), open: int(r, 0, 9), credit: int(r, 5, 78), date: day(r, 60), amount: money(r, 1200, 86000),
   };
-}
+  // Los dos con número mayor que 58 ocupan las dos primeras filas.
+  const name = CUSTOMERS.find((c) => Number(c.slice(-3)) === n) ?? CUSTOMERS.filter((c) => Number(c.slice(-3)) > 58)[i];
+  if (!name) return row;
+  const known = CASES.find((c) => c.customer.name === name);
+  const credit = known ? Math.round((known.credit.used / known.credit.limit) * 100) : row.credit;
+  const risk = credit >= 80;
+  return {
+    ...row, name, code: `CLI-1${name.slice(-3)}`, credit, tier: known?.customer.tier ?? row.tier, open: expedientes.filter((e) => e['customer'] === name && e.scope === 'Abierto').length,
+    status: risk ? 'Riesgo de crédito' : 'Activo', tone: risk ? 'warning' : 'success', scope: 'Abierto',
+  };
+});
 
 export const OBJECTS: readonly ObjectDef[] = [
   {
@@ -258,9 +258,7 @@ export const OBJECTS: readonly ObjectDef[] = [
   },
   {
     key: 'clientes', label: 'Clientes', noun: 'cliente', facets: [{ key: 'status', label: 'Estado' }, { key: 'tier', label: 'Tipo' }], views: [{ id: 'active', label: 'Activos', filters: { status: 'Activo' } }, ALL],
-    rows: build(58, 101, [['Activo', 'success', 'Abierto'], ['Activo', 'success', 'Abierto'], ['Riesgo de crédito', 'warning', 'Abierto'], ['Inactivo', 'neutral', 'Cerrado']], (i, r) => ({
-      code: `CLI-${num(1058 - i)}`, name: `${at(['Cliente Industrial', 'Distribuidor', 'Mantenimiento', 'Cliente Final'], r)} ${num(58 - i, 3)}`, tier: at(['Final recurrente', 'Final top', 'Distribuidor', 'Mantenimiento'], r), open: int(r, 0, 9), credit: int(r, 5, 96), date: day(r, 60), amount: money(r, 1200, 86000),
-    })),
+    rows: clientes,
     columns: [
       { key: 'code', header: 'Código', kind: 'code', width: 104, essential: true },
       { key: 'name', header: 'Cliente', kind: 'text', essential: true },

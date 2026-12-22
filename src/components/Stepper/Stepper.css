@@ -1,30 +1,33 @@
 @layer co-components {
   .co-stepper-wrap {
     position: relative;
-    container-type: inline-size;
+    container: co-stepper / inline-size;
     min-width: 0;
   }
 
+  /* Path: una sola barra partida en segmentos por filos de 1px. */
   .co-stepper {
     display: flex;
-    gap: var(--co-space-2);
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--co-border-subtle);
+    border-radius: var(--co-radius-md);
+    background: var(--co-bg-subtle);
     list-style: none;
     font: var(--co-text-control);
   }
 
   .co-stepper--horizontal {
-    align-items: center;
-    min-height: var(--co-h-stepper);
+    height: var(--co-h-stepper);
   }
 
   .co-stepper--vertical {
     flex-direction: column;
-    gap: var(--co-space-3);
   }
 
   .co-stepper__step {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--co-space-1-5);
@@ -32,42 +35,52 @@
     color: var(--co-fg-muted);
   }
 
-  .co-stepper--horizontal .co-stepper__step:not(:last-child) {
+  .co-stepper--horizontal .co-stepper__step {
+    container: co-step / inline-size;
     flex: 1 1 0;
-  }
-
-  /* Conector de 1px entre pasos */
-  .co-stepper--horizontal .co-stepper__step:not(:last-child)::after {
-    content: "";
-    flex: 1 1 12px;
-    min-width: 12px;
-    height: 1px;
-    background: var(--co-border-default);
-  }
-
-  .co-stepper--horizontal .co-stepper__step.co-stepper__step--done:not(:last-child)::after {
-    background: var(--co-fg-muted);
+    justify-content: center;
+    padding-inline: var(--co-space-2);
   }
 
   .co-stepper--vertical .co-stepper__step {
     align-items: flex-start;
+    padding: var(--co-space-2) var(--co-space-3);
   }
 
-  .co-stepper__node {
+  .co-stepper--horizontal .co-stepper__step + .co-stepper__step {
+    border-inline-start: 1px solid var(--co-border-default);
+  }
+
+  .co-stepper--vertical .co-stepper__step + .co-stepper__step {
+    border-block-start: 1px solid var(--co-border-default);
+  }
+
+  .co-stepper__icon,
+  .co-stepper__flag {
     flex: none;
-    display: inline-grid;
+  }
+
+  /* Paso sin icono: rombo de 6px en la misma caja de 14px. */
+  .co-stepper__mark {
+    flex: none;
+    display: grid;
     place-items: center;
+    width: 14px;
+    height: 14px;
+  }
+
+  .co-stepper__mark::before {
+    content: "";
     box-sizing: border-box;
-    width: 18px;
-    height: 18px;
-    border: 1px solid var(--co-border-control);
-    border-radius: var(--co-radius-full);
-    background: var(--co-bg-surface);
-    color: var(--co-fg-muted);
-    font-size: 10.5px;
-    font-weight: var(--co-weight-semibold);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  .co-stepper--vertical :is(.co-stepper__icon, .co-stepper__mark, .co-stepper__flag) {
+    margin-top: 2px;
   }
 
   .co-stepper__text {
@@ -94,51 +107,63 @@
   }
 
   .co-stepper__step.co-stepper__step--done {
+    background: color-mix(in oklab, var(--co-success-bg) 45%, var(--co-bg-surface));
     color: var(--co-fg-secondary);
   }
 
-  .co-stepper__step.co-stepper__step--done .co-stepper__node {
-    border-color: var(--co-fg-secondary);
-    background: var(--co-fg-secondary);
-    color: var(--co-bg-surface);
+  .co-stepper__step--done .co-stepper__icon {
+    color: var(--co-success-fg);
   }
 
-  /* Paso actual: anillo de 2px de marca (indicador activo, DESIGN.md §3.2). */
-  .co-stepper__step.co-stepper__step--active {
+  /* Paso actual: superficie elevada + indicador de 2px (DESIGN.md §3.2). */
+  .co-stepper__step[aria-current] {
+    --co-step-tone: var(--co-brand);
+    background: var(--co-bg-elevated);
     color: var(--co-fg-primary);
-    font-weight: var(--co-weight-semibold);
+    font-weight: var(--co-weight-medium);
   }
 
-  .co-stepper__step.co-stepper__step--active .co-stepper__node {
-    border: 2px solid var(--co-brand);
-    color: var(--co-fg-primary);
+  .co-stepper__step.co-stepper__step--blocked { --co-step-tone: var(--co-warning-fg); }
+  .co-stepper__step.co-stepper__step--error { --co-step-tone: var(--co-danger-fg); }
+
+  .co-stepper__step[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--co-indicator);
+    background: var(--co-step-tone);
   }
 
-  .co-stepper__step.co-stepper__step--blocked {
-    color: var(--co-warning-fg);
+  .co-stepper--vertical .co-stepper__step[aria-current]::after {
+    inset: 0 auto 0 0;
+    width: var(--co-indicator);
+    height: auto;
   }
 
-  .co-stepper__step.co-stepper__step--blocked .co-stepper__node {
-    border: 2px solid var(--co-warning-fg);
-    color: var(--co-warning-fg);
+  .co-stepper__step[aria-current] .co-stepper__mark::before {
+    background: currentColor;
   }
 
-  .co-stepper__step.co-stepper__step--error {
-    color: var(--co-danger-fg);
+  .co-stepper__flag {
+    color: var(--co-step-tone);
   }
 
-  .co-stepper__step.co-stepper__step--error .co-stepper__node {
-    border: 2px solid var(--co-danger-fg);
-    color: var(--co-danger-fg);
-  }
-
-  /* Compacta (y automática en contenedores estrechos): solo el paso actual lleva etiqueta. */
-  .co-stepper--compact .co-stepper__step:not([aria-current]) .co-stepper__text {
+  /* Compacta: solo el paso actual lleva etiqueta. */
+  .co-stepper--compact .co-stepper__step:not([aria-current]) .co-stepper__label {
     display: none;
   }
 
-  .co-stepper--compact .co-stepper__step[aria-current] {
-    flex: 0 1 auto;
+  /* Muchas etapas en poco ancho: el actual conserva su etiqueta y el resto queda en icono. */
+  @container co-stepper (max-width: 960px) {
+    .co-stepper--horizontal .co-stepper__step[aria-current] {
+      min-width: 144px;
+    }
+  }
+
+  @container co-step (max-width: 80px) {
+    .co-stepper__label {
+      display: none;
+    }
   }
 
   /* Resumen «Paso 3/8 · Presupuesto» (solo en contenedores estrechos). */
@@ -171,7 +196,7 @@
   .co-stepper__track {
     display: flex;
     flex: 1 1 80px;
-    gap: 3px;
+    gap: 2px;
     min-width: 72px;
     max-width: 200px;
     margin-inline-start: auto;
@@ -179,17 +204,17 @@
 
   .co-stepper__track > i {
     flex: 1 1 0;
-    height: var(--co-indicator);
+    height: 4px;
     border-radius: 1px;
     background: var(--co-border-control);
   }
 
-  .co-stepper__track > i[data-state="done"] { background: var(--co-fg-secondary); }
+  .co-stepper__track > i[data-state="done"] { background: var(--co-success-fg); }
   .co-stepper__track > i[data-state="current"] { background: var(--co-brand); }
   .co-stepper__summary--blocked .co-stepper__track > i[data-state="current"] { background: var(--co-warning-fg); }
   .co-stepper__summary--error .co-stepper__track > i[data-state="current"] { background: var(--co-danger-fg); }
 
-  @container (max-width: 640px) {
+  @container co-stepper (max-width: 640px) {
     .co-stepper__summary {
       display: flex;
     }
@@ -199,7 +224,7 @@
       position: absolute;
       width: 1px;
       height: 1px;
-      min-height: 0;
+      border: 0;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;

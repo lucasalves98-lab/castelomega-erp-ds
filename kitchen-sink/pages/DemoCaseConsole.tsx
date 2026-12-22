@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Alert, Badge, Button, Card, Drawer, EmptyState, Icon, IconButton, Input, KeyValueList, Stat, StatGrid, Stepper, Table, Tabs, formatNumber,
   type IconName, type TabItem,
@@ -6,6 +6,10 @@ import {
 import { ACTIVITY, CASES, CASE_STEPS, DOCUMENTS, EMAILS, QUOTE_STEP, RELATED, SUPPLIER_OFFERS, WALL, type CaseRecord } from './demo/caseData';
 import { CodeLink } from './demo/CodeLink';
 import { useMediaQuery } from './demo/hooks';
+import { RecordHead } from './demo/RecordHead';
+import { RecordLink } from './demo/RecordLink';
+import { CustomerTab, MaterialTab } from './demo/RecordTabs';
+import { InboundNotice, InboundTab } from './demo/Triage';
 import type { Workspace } from './demo/useWorkspace';
 import { DemoQuotePricing } from './DemoQuotePricing';
 
@@ -19,34 +23,49 @@ interface DemoCaseConsoleProps {
   onBack: () => void;
 }
 
-/** Consola 360° apaisada: WorkspaceBar + un expediente por pestaña (los visitados siguen montados). */
+/** Consola 360° apaisada: WorkspaceBar + un registro por pestaña (los visitados siguen montados). */
 export function DemoCaseConsole({ workspace, onBack }: DemoCaseConsoleProps) {
-  const { tabs, activeCode, open, close } = workspace;
+  const { tabs, activeId, inbound, focus, openCase, openInbound, close } = workspace;
   const [visited, setVisited] = useState<readonly string[]>([]);
-  if (activeCode && !visited.includes(activeCode)) setVisited([...visited, activeCode]);
+  if (activeId && !visited.includes(activeId)) setVisited([...visited, activeId]);
+
+  // La pestaña activa siempre a la vista, también al abrirla desde un enlace.
+  const scroller = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = scroller.current;
+    const tab = bar?.querySelector<HTMLElement>('[data-active]');
+    if (!bar || !tab) return;
+    const [start, end] = [tab.offsetLeft, tab.offsetLeft + tab.offsetWidth];
+    if (start < bar.scrollLeft) bar.scrollLeft = start;
+    else if (end > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = end - bar.clientWidth;
+    window.scrollTo({ top: 0 });
+  }, [activeId]);
 
   return (
     <div className="co-demo-console">
-      <nav className="co-demo-workspace" aria-label="Expedientes abiertos">
-        <ul>
-          {tabs.map((t) => (
-            <li key={t.code} data-active={t.code === activeCode || undefined}>
-              <button type="button" className="co-demo-workspace__tab" aria-current={t.code === activeCode ? 'page' : undefined} onClick={() => open(t)}>
-                {t.code}
-              </button>
-              <IconButton icon="x" size="sm" variant="ghost" label={`Cerrar ${t.code}`} className="co-demo-workspace__close" onClick={() => close(t.code)} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {activeCode === null ? (
+      <div className="co-demo-workspace">
+        <nav ref={scroller} aria-label="Registros abiertos">
+          <ul>
+            {tabs.map((t) => (
+              <li key={t.id} data-active={t.id === activeId || undefined}>
+                <button type="button" className="co-demo-workspace__tab" aria-current={t.id === activeId ? 'page' : undefined} onClick={() => focus(t.id)}>
+                  {t.label}
+                </button>
+                <IconButton icon="x" size="sm" variant="ghost" label={`Cerrar ${t.label}`} className="co-demo-workspace__close" onClick={() => close(t.id)} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {inbound.linked ? null : <InboundNotice onOpen={openInbound} />}
+      </div>
+      {activeId === null ? (
         <EmptyState
           icon="folder-open"
           title="No hay expedientes abiertos"
           description="Abre uno desde el listado o recupera el último."
           actions={
             <>
-              <Button variant="secondary" onClick={() => open(CASES[0]!)}>
+              <Button variant="secondary" onClick={() => openCase({ code: CASES[0]!.code })}>
                 Reabrir {CASES[0]!.code}
               </Button>
               <Button variant="ghost" onClick={onBack}>
@@ -57,10 +76,20 @@ export function DemoCaseConsole({ workspace, onBack }: DemoCaseConsoleProps) {
         />
       ) : null}
       {tabs
-        .filter((t) => visited.includes(t.code) || t.code === activeCode)
-        .map((t) => (
-          <CaseView key={t.code} record={t} active={t.code === activeCode} onBack={onBack} onOpenCase={open} />
-        ))}
+        .filter((t) => visited.includes(t.id) || t.id === activeId)
+        .map((t) => {
+          const active = t.id === activeId;
+          switch (t.kind) {
+            case 'case':
+              return <CaseView key={t.id} record={t.record} active={active} onBack={onBack} workspace={workspace} />;
+            case 'customer':
+              return <CustomerTab key={t.id} name={t.name} active={active} workspace={workspace} opener={t.opener} onList={onBack} />;
+            case 'material':
+              return <MaterialTab key={t.id} reference={t.reference} active={active} workspace={workspace} opener={t.opener} onList={onBack} />;
+            case 'inbound':
+              return <InboundTab key={t.id} active={active} workspace={workspace} onBack={onBack} />;
+          }
+        })}
     </div>
   );
 }
@@ -78,10 +107,10 @@ interface CaseViewProps {
   record: CaseRecord;
   active: boolean;
   onBack: () => void;
-  onOpenCase: Workspace['open'];
+  workspace: Workspace;
 }
 
-function CaseView({ record, active, onBack, onOpenCase }: CaseViewProps) {
+function CaseView({ record, active, onBack, workspace }: CaseViewProps) {
   const wide = useMediaQuery('(min-width: 1680px)');
   const roomy = useMediaQuery('(min-width: 1200px)', true);
   const mobile = useMediaQuery('(max-width: 900px)');
@@ -107,11 +136,25 @@ function CaseView({ record, active, onBack, onOpenCase }: CaseViewProps) {
     else if (code.startsWith('RFQ-')) goTab('proveedores');
     else if (code.startsWith('ALB-')) goTab('carpeta');
     else {
-      const item = RELATED.find((r) => r.code === code);
-      onOpenCase({ code, ...(item ? { status: { label: item.status, tone: item.tone }, step: CASE_STEPS.length - 1 } : {}) });
+      // El histórico de 2025 no está en el listado: hereda equipo y cliente de este expediente.
+      const past = RELATED.find((r) => r.code === code && r.kind === 'Mismo nº de serie');
+      workspace.openCase({ code, ...(past ? { status: { label: past.status, tone: past.tone }, step: CASE_STEPS.length - 1, customer: record.customer, equipment: record.equipment } : {}) });
     }
   };
 
+  const inspector = (
+    <Inspector
+      record={record}
+      onCustomer={() => {
+        setDrawer(null);
+        workspace.openCustomer(record.customer.name);
+      }}
+      onMaterial={() => {
+        setDrawer(null);
+        workspace.openMaterial(record.equipment.reference);
+      }}
+    />
+  );
   const next = <NextAction step={step} record={record} onGo={goTab} />;
   const related = <Related record={record} onOpen={openRelated} />;
 
@@ -127,19 +170,14 @@ function CaseView({ record, active, onBack, onOpenCase }: CaseViewProps) {
 
   return (
     <article className="co-demo-case" hidden={!active} aria-label={`Expediente ${record.code}`}>
-      <header className="co-demo-case__head">
-        <span className="co-eyebrow co-demo-case__series">{record.series}</span>
-        <h1 className="co-demo-case__code">{record.code}</h1>
+      <RecordHead eyebrow={record.series} title={record.code} onBack={onBack}>
         <Badge variant="dot" tone={status.tone}>
           {status.label}
         </Badge>
         <Badge tone={record.priority.tone} icon={record.priority.icon ?? false} title={record.priority.label} className="co-demo-case__priority">
           <span>{record.priority.label}</span>
         </Badge>
-        <Button variant="secondary" size="sm" icon="arrow-left" className="co-demo-case__back co-demo-iconize" onClick={onBack}>
-          Volver
-        </Button>
-      </header>
+      </RecordHead>
       <div className="co-demo-case__stepper">
         <Stepper steps={CASE_STEPS} current={step} label="Ciclo del expediente" />
       </div>
@@ -172,7 +210,7 @@ function CaseView({ record, active, onBack, onOpenCase }: CaseViewProps) {
                   aria-expanded
                   onClick={() => setInspectorPref(false)}
                 />
-                <Inspector record={record} />
+                {inspector}
               </>
             ) : (
               <div className="co-demo-rail">
@@ -213,7 +251,7 @@ function CaseView({ record, active, onBack, onOpenCase }: CaseViewProps) {
       </div>
 
       <Drawer open={drawer === 'file'} active={active} onClose={() => setDrawer(null)} side="left" size="sm" title="Ficha del expediente">
-        <Inspector record={record} />
+        {inspector}
       </Drawer>
       <Drawer open={drawer === 'next'} active={active} onClose={() => setDrawer(null)} size="sm" title="Siguiente acción">
         {next}
@@ -237,14 +275,18 @@ function PanelSection({ title, aside, children }: { title: string; aside?: React
   );
 }
 
-function Inspector({ record }: { record: CaseRecord }) {
+function Inspector({ record, onCustomer, onMaterial }: { record: CaseRecord; onCustomer: () => void; onMaterial: () => void }) {
   const { customer, equipment, owners, credit } = record;
   const usage = credit.used / credit.limit;
   const tight = usage >= 0.8;
   return (
     <>
       <PanelSection title="Cliente">
-        <p className="co-demo-panel__lead">{customer.name}</p>
+        <p className="co-demo-panel__lead">
+          <RecordLink hint="Abrir ficha de cliente" onOpen={onCustomer}>
+            {customer.name}
+          </RecordLink>
+        </p>
         <Badge>{customer.tier}</Badge>
         <KeyValueList
           layout="stacked"
@@ -266,7 +308,14 @@ function Inspector({ record }: { record: CaseRecord }) {
           labelWidth="64px"
           items={[
             { label: 'Modelo', value: equipment.name },
-            { label: 'Ref.', value: equipment.reference, mono: true },
+            {
+              label: 'Ref.',
+              value: (
+                <RecordLink mono hint="Abrir ficha de material" onOpen={onMaterial}>
+                  {equipment.reference}
+                </RecordLink>
+              ),
+            },
             { label: 'SN', value: equipment.serial, mono: true },
             { label: 'Ubicación', value: equipment.location, mono: true },
           ]}

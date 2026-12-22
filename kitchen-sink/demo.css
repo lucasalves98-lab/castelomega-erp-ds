@@ -210,16 +210,34 @@
   }
 
   .co-demo-workspace {
+    display: flex;
     flex: none;
     height: 34px;
     border-bottom: 1px solid var(--co-border-default);
     background: var(--co-bg-subtle);
+  }
+
+  .co-demo-workspace > nav {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: auto hidden;
     scrollbar-width: none;
   }
 
-  .co-demo-workspace::-webkit-scrollbar {
+  .co-demo-workspace > nav::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Fijo a la derecha: no se va con el scroll de las pestañas. */
+  .co-demo-workspace__notice {
+    align-self: center;
+    margin-inline: var(--co-space-1);
+    --co-btn-h: 26px;
+  }
+
+  .co-demo-workspace__notice .co-icon {
+    color: var(--co-warning-fg);
   }
 
   .co-demo-workspace ul {
@@ -315,15 +333,14 @@
   }
 
   .co-demo-case__code {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin: 0 var(--co-space-1) 0 0;
     font: var(--co-text-page-title);
     font-family: var(--co-font-display);
     white-space: nowrap;
-  }
-
-  .co-demo-case__head > .co-badge--dot {
-    flex: 0 1 auto;
   }
 
   .co-demo-case__back {
@@ -413,6 +430,38 @@
     font: var(--co-text-section-title);
     font-size: 13px;
     line-height: 18px;
+  }
+
+  .co-demo-record-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--co-space-1);
+    max-width: 100%;
+    color: var(--co-fg-link);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .co-demo-record-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .co-demo-record-link:focus-visible {
+    border-radius: var(--co-radius-xs);
+    outline: 2px solid var(--co-focus);
+    outline-offset: 2px;
+  }
+
+  /* En táctil el icono se ve siempre: no hay hover que lo descubra. */
+  @media (hover: hover) {
+    .co-demo-record-link > .co-icon {
+      opacity: 0;
+    }
+
+    .co-demo-record-link:is(:hover, :focus-visible) > .co-icon {
+      opacity: 1;
+    }
   }
 
   .co-demo-panel__lead {
@@ -601,6 +650,120 @@
 
   .co-demo-wall__field {
     flex: 1 1 auto;
+  }
+
+  /* ── Fichas de cliente y material ───────────────────────────────── */
+  .co-demo-record {
+    container: co-demo-record / inline-size;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: var(--co-density-gap) var(--co-space-4);
+    border-top: 1px solid var(--co-border-default);
+  }
+
+  .co-demo-record__grid,
+  .co-demo-record__main,
+  .co-demo-record__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--co-density-gap);
+    min-width: 0;
+  }
+
+  /* Tablas compactas, pero con la misma separación que la columna lateral. */
+  .co-demo-record__main {
+    gap: var(--co-space-4);
+  }
+
+  @container co-demo-record (min-width: 1100px) {
+    .co-demo-record__grid {
+      grid-template-columns: minmax(0, 1fr) 316px;
+    }
+  }
+
+  .co-demo-record td a {
+    text-decoration: none;
+  }
+
+  .co-demo-record td a:hover {
+    text-decoration: underline;
+  }
+
+  .co-demo-record__pending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--co-space-1) var(--co-space-3);
+    margin: 0;
+    padding: var(--co-space-2) var(--co-density-pad-x);
+    border-bottom: 1px solid var(--co-border-default);
+    font: var(--co-text-table);
+  }
+
+  .co-demo-record__pending > .co-badge {
+    margin-inline-start: auto;
+  }
+
+  .co-demo-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--co-space-2);
+    font-weight: var(--co-weight-medium);
+  }
+
+  /* ── Triaje de email entrante ───────────────────────────────────── */
+  .co-demo-triage {
+    container: co-demo-triage / inline-size;
+    display: grid;
+    flex: 1 1 auto;
+    align-content: start;
+    gap: var(--co-density-gap);
+    min-height: 0;
+    overflow: hidden auto;
+    padding: var(--co-density-gap) var(--co-space-4);
+  }
+
+  .co-demo-triage__alert .co-alert__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--co-space-2) var(--co-space-4);
+    color: var(--co-fg-primary);
+  }
+
+  .co-demo-triage__alert .co-alert__icon {
+    margin-top: 6px;
+  }
+
+  .co-demo-triage__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--co-density-gap);
+  }
+
+  @container co-demo-triage (min-width: 800px) {
+    .co-demo-triage__grid {
+      grid-template-columns: minmax(0, 1fr) 316px;
+    }
+  }
+
+  .co-demo-triage__body {
+    padding-block: var(--co-space-3) var(--co-space-1);
+  }
+
+  .co-demo-link {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    align-items: start;
+    gap: var(--co-space-3) var(--co-space-4);
+  }
+
+  .co-demo-link__wide {
+    grid-column: 1 / -1;
   }
 
   /* ── Presupuesto ────────────────────────────────────────────────── */
@@ -1225,6 +1388,8 @@
 
     .co-demo-main,
     .co-demo-center > .co-tabs > .co-tabs__panel,
+    .co-demo-record,
+    .co-demo-triage,
     .co-demo-view--page {
       overflow: visible;
     }
@@ -1243,6 +1408,8 @@
     }
 
     .co-demo-center > .co-tabs > .co-tabs__panel,
+    .co-demo-record,
+    .co-demo-triage,
     .co-demo-view--page {
       padding-inline: var(--co-space-3);
     }
@@ -1281,6 +1448,7 @@
     }
 
     .co-demo-case__series,
+    .co-demo-case__extra,
     .co-demo-case__priority > span:not(.co-badge__icon) {
       display: none;
     }

@@ -1,5 +1,5 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
-import { useId, useMemo, type KeyboardEventHandler, type ReactNode, type Ref } from 'react';
+import { useId, useMemo, useRef, type KeyboardEventHandler, type ReactNode, type Ref } from 'react';
 import { cx, type Size } from '../_shared/utils';
 import { describedBy, Field } from '../Field/Field';
 import { Icon, type IconName } from '../Icon/Icon';
@@ -56,7 +56,13 @@ export function Combobox({
   const inputId = id ?? `co-combobox-${auto}`;
   const list = useMemo<ComboboxItem[]>(() => items.map((i) => (typeof i === 'string' ? { value: i, label: i } : i)), [items]);
   const find = (v: string | null | undefined) => (v === undefined ? undefined : v === null ? null : (list.find((i) => i.value === v) ?? null));
-  const controlled = find(value);
+  // Base UI repone el texto del campo cuando cambia el objeto seleccionado. Si el
+  // padre recrea `items` en cada render, se conserva el mismo objeto: si no, un
+  // render a media escritura borraría lo tecleado.
+  const selected = useRef<ComboboxItem | null | undefined>(undefined);
+  const next = find(value);
+  if (!(next && selected.current && next.value === selected.current.value && next.label === selected.current.label)) selected.current = next;
+  const controlled = selected.current;
   const initial = find(defaultValue);
 
   return (

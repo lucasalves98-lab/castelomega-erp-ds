@@ -345,6 +345,7 @@ function Navigation() {
     </>
   );
   const steps = [{ label: 'Recepción' }, { label: 'Diagnóstico' }, { label: 'Presupuesto', meta: 'Emitido 12/03' }, { label: 'Reparación' }, { label: 'Pruebas' }, { label: 'Envío' }];
+  const iconSteps = steps.map((s, i) => ({ ...s, icon: ['inbox', 'file-search', 'calculator', 'wrench', 'gauge', 'truck'][i] }));
   return (
     <Card id="cat-navegacion" icon="sidebar" title="Estructura y navegación" eyebrow="TopBar · Tabs · Stepper · SectionHead · Card">
       <div className="co-ks-demos">
@@ -372,16 +373,17 @@ function Navigation() {
             ]}
           />
         </Demo>
-        <Demo label="Stepper 26px · nodos 18px (activo / en espera / incidencia / compacto)" wide>
+        <Demo label="Stepper 32px · con iconos / v1 sin iconos / en espera / incidencia / compacto" wide>
           <div className="co-ks-stack-sm">
+            <Stepper steps={iconSteps} current={2} />
             <Stepper steps={steps} current={2} />
-            <Stepper steps={steps} current={3} status="blocked" />
-            <Stepper steps={steps} current={4} status="error" />
-            <Stepper steps={steps} current={2} size="compact" />
+            <Stepper steps={iconSteps} current={3} status="blocked" />
+            <Stepper steps={iconSteps} current={4} status="error" />
+            <Stepper steps={iconSteps} current={2} size="compact" />
           </div>
         </Demo>
         <Demo label="Stepper vertical">
-          <Stepper steps={steps.slice(0, 4)} current={1} orientation="vertical" />
+          <Stepper steps={iconSteps.slice(0, 4)} current={1} orientation="vertical" />
         </Demo>
         <Demo label="SectionHead page / section" wide>
           <div className="co-ks-stack-sm">

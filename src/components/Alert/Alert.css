@@ -11,7 +11,7 @@
     border: 1px solid var(--co-alert-border);
     border-left: 2px solid var(--co-alert-fg);
     border-radius: var(--co-radius-sm);
-    background: color-mix(in oklch, var(--co-alert-bg) 70%, var(--co-bg-surface));
+    background: color-mix(in oklab, var(--co-alert-bg) 70%, var(--co-bg-surface));
     color: var(--co-fg-primary);
     font: var(--co-text-body);
   }

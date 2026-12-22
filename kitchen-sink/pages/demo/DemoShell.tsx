@@ -18,11 +18,9 @@ const GROUPS: { label: string; items: Module[] }[] = [
     label: 'Operativa',
     items: [
       { id: 'tower', label: 'Torre de control', icon: 'gauge' },
+      { id: 'objects', label: 'Objetos', icon: 'table', view: 'objects' },
+      { id: 'queues', label: 'Colas vivas', icon: 'kanban' },
       { id: 'case', label: 'Consola 360°', icon: 'cpu', view: 'case' },
-      { id: 'objects', label: 'Expedientes', icon: 'list', view: 'objects' },
-      { id: 'quote', label: 'Presupuestos', icon: 'file-text', view: 'quote' },
-      { id: 'mail', label: 'Comunicaciones', icon: 'mail' },
-      { id: 'purchasing', label: 'Compras', icon: 'package' },
     ],
   },
   {
@@ -60,9 +58,11 @@ function SideNav({ active, collapsed, onSelect }: { active: View; collapsed: boo
           <span className="co-demo-side__label co-eyebrow">{g.label}</span>
           <ul>
             {g.items.map((m) => {
-              const on = m.view === active;
+              // El editor de presupuesto no tiene entrada propia: es uno de los Objetos.
+              const page = m.view === active;
+              const on = page || (active === 'quote' && m.view === 'objects');
               const item = (
-                <button type="button" className="co-demo-side__item" aria-current={on ? 'page' : undefined} aria-label={m.label} onClick={() => onSelect(m)}>
+                <button type="button" className="co-demo-side__item" aria-current={page ? 'page' : on || undefined} aria-label={m.label} onClick={() => onSelect(m)}>
                   <Icon name={m.icon} size="md" weight={on ? 'duotone' : 'regular'} />
                   <span className="co-demo-side__text">{m.label}</span>
                 </button>
@@ -98,7 +98,7 @@ export function DemoShell({ prefs, onPrefs, cases, onOpenCase, children }: DemoS
   const select = (m: Module) => {
     setMenu(false);
     if (m.view) onPrefs({ view: m.view });
-    else toast.add({ title: `${m.label} no forma parte de esta preview`, description: 'Las vistas críticas son Consola 360°, Expedientes y Presupuestos.', tone: 'info' });
+    else toast.add({ title: `${m.label} no forma parte de esta preview`, description: 'Las vistas críticas son Objetos, Consola 360° y Presupuesto.', tone: 'info' });
   };
 
   const commands = useMemo<Command[]>(

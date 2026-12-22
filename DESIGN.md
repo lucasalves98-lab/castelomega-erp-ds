@@ -261,7 +261,7 @@ Reglas:
 |---|---|
 | `TopBar` | `48px` · `tone="surface"` por defecto (superficie + borde `1px`); `tone="inverse"` (grafito, el de v1) solo como prop explícita |
 | `WorkspaceBar` | `34px` |
-| `Stepper` | `26px` |
+| `Stepper` | `32px` (resumen móvil incluido) |
 | `CardHeader` | `36–38px` |
 | Controles | `sm 28px` · `md 32px` · `lg 36px` |
 | Filas de tabla | `compact 34px` · `default 40px` |
@@ -378,7 +378,12 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 - `TopBar`: `48px`, `tone="surface"` por defecto (superficie + borde `1px`, el indicador rojo de `2px` es el único acento); `tone="inverse"` (grafito, aspecto v1) solo como prop explícita.
 - `Tabs`: `34px`, indicador rojo de `2px`, etiquetas en `nowrap` con scroll horizontal propio (nunca parten en dos líneas a `390px`).
 - `Card`: cabecera fina de `36–38px` con icono lineal de `15px`; la prop `icon` de v1 ya no pinta tesela roja.
-- `Stepper`: `26px`, nodos de `18px`, paso actual con anillo de marca de `2px`. En contenedores `≤ 640px` el horizontal se resume en `Paso 3/8 · Presupuesto` más una barra de tramos de `2px` (los nodos siguen disponibles para lectores de pantalla).
+- `Stepper`: path segmentado de `32px`, radio `6px` y borde `1px` `--co-border-subtle`, con segmentos iguales separados por filos de `1px`. Sin círculos ni números. Iconos Phosphor de `14px`:
+  - *Completado*: `CheckCircle` en `--co-success-fg`, texto `--co-fg-secondary`, fondo `--co-success-bg` rebajado sobre `surface`.
+  - *En curso*: icono `duotone`, texto `500` `--co-fg-primary`, fondo `--co-bg-elevated` e indicador inferior de `2px` en `--co-brand`. Con `status="blocked"` / `"error"` el indicador pasa a `--co-warning-fg` / `--co-danger-fg` y se añade un reloj / aviso de `12px`: el estado nunca depende solo del color.
+  - *Pendiente*: icono `regular`, texto `--co-fg-muted`, fondo `--co-bg-subtle`.
+  - `icon` es opcional: un paso v1 sin él muestra un rombo de `7px`, centrado en la misma caja de `14px`.
+  - En contenedores `≤ 640px` se resume en `Paso 3/8 · Presupuesto` más una barra de tramos de `4px` (la lista completa sigue disponible para lectores de pantalla).
 
 ### 12.4 Datos
 
@@ -398,7 +403,7 @@ Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo
 | Pieza | Medida | Regla |
 |---|---|---|
 | Sidebar | `208px` ↔ `52px` | Botón y atajo `[` (ignorado mientras se escribe). Ítem activo: icono `duotone` + indicador de `2px`. En `≤ 900px` pasa a `Drawer` izquierdo. |
-| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. |
+| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. Admite expedientes, casos (`CASO-…`) y fichas (`CLI · …`, `REF · …`). La pestaña activa siempre queda a la vista. |
 | Cabecera de expediente | `42px`, 1 línea | Eyebrow de serie, código en `page-title`, estados y `Volver`. No repite cliente ni referencia: viven en el inspector. |
 | Inspector izquierdo | `256px` ↔ rail `40px` | Cliente, equipo, Ownership y aviso de crédito. |
 | Panel derecho | `272px` ↔ rail `40px` | Abierto en `≥ 1680px`; por debajo, rail + `Drawer`. Solo `Siguiente acción` y `Relacionados`. |
@@ -416,3 +421,16 @@ Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo
 - Object Switcher de `38px`: `Tabs` con contadores tabulares; en escritorio entra sin scroll interno, en móvil hace scroll propio.
 - Filas a `34px`, códigos en `--co-fg-link`, estados con `Badge variant="dot"`, importes en `mono` a la derecha.
 - En `≤ 640px` quedan las columnas esenciales y los filtros se pliegan tras `Filtros (N)`.
+
+### 13.4 Fichas de cliente y de material
+
+- El nombre del cliente y la referencia del equipo son enlaces de registro: `--co-fg-link` más `ArrowSquareOut` de `12px` al pasar el ratón o con foco (siempre visible en táctil).
+- Abren una pestaña propia en la `WorkspaceBar`, o la enfocan si ya existe. El expediente de origen no se cierra; `Volver a RMA-…` y el cierre de la ficha regresan a él.
+- Cliente: cifras clave, contactos (rol, planta, email, teléfono), histórico, perfil fiscal y crédito. Material: reparabilidad, banda de precio `P25–P75`, stock WMS, expedientes con la misma referencia y ficha técnica.
+- Contenedor `≥ 1100px`: principal + lateral de `316px`; por debajo, una columna.
+
+### 13.5 Triaje de email entrante
+
+- Un caso con remitente desconocido entra con el Stepper en `blocked`, categoría `Sin categoría` y un `Alert` de aviso con el email y la empresa cuyo dominio coincide. Es una sugerencia: la empresa se confirma siempre a mano.
+- `Vincular / Crear contacto` es el único primario de la vista. Abre un `Dialog` con empresa (`Combobox`, con `+ Nueva empresa` siempre disponible aunque la búsqueda no coincida), datos del contacto y categoría obligatoria.
+- Al confirmar desaparece el aviso, cambia la categoría, el Stepper pasa a `active` y el contacto aparece en la ficha del cliente.

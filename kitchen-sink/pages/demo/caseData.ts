@@ -1,10 +1,19 @@
 /** Datos de ejemplo 100 % ficticios para las vistas críticas (sin clientes ni equipos reales). */
-import type { StatusTone } from '@ds';
+import type { IconName, StatusTone } from '@ds';
 import { itemsNet, type QuoteLine } from './quoteEngine';
 
 type Tone = StatusTone | 'neutral';
 
-export const CASE_STEPS = ['Entrada', 'Revisión', 'Presupuesto', 'Seguimiento', 'Pedido', 'Taller / Compra', 'Expedición', 'Cierre'].map((label) => ({ label }));
+export const CASE_STEPS: { label: string; icon: IconName }[] = [
+  { label: 'Entrada', icon: 'inbox' },
+  { label: 'Revisión', icon: 'file-search' },
+  { label: 'Presupuesto', icon: 'calculator' },
+  { label: 'Seguimiento', icon: 'message-square' },
+  { label: 'Pedido', icon: 'clipboard-check' },
+  { label: 'Taller / Compra', icon: 'wrench' },
+  { label: 'Expedición', icon: 'truck' },
+  { label: 'Cierre', icon: 'badge-check' },
+];
 export const QUOTE_STEP = 2;
 
 /** Precio de las partidas aceptado en el histórico de la referencia (banda P75), para DEFAULT_LINES. */

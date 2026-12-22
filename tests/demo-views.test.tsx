@@ -1,9 +1,10 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ToastProvider, TooltipProvider } from '../src';
 import { App } from '../kitchen-sink/App';
 import { applyPrefs, type Prefs, type View } from '../kitchen-sink/lib/prefs';
-import { OBJECTS, caseFromCode } from '../kitchen-sink/pages/demo/objectsData';
+import { caseFromCode, customerProfile, materialProfile } from '../kitchen-sink/pages/demo/directory';
+import { OBJECTS } from '../kitchen-sink/pages/demo/objectsData';
 import { computeEconomics } from '../kitchen-sink/pages/demo/quoteEngine';
 
 function open(view: View) {
@@ -17,6 +18,8 @@ function open(view: View) {
     </TooltipProvider>,
   );
 }
+/** jsdom mide 1024px: la ficha arranca plegada. */
+const openFile = () => fireEvent.click(button('Desplegar ficha'));
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 beforeEach(() => {
@@ -27,7 +30,7 @@ beforeEach(() => {
 describe('Consola 360°', () => {
   it('la WorkspaceBar es un <nav> con 5 expedientes, sin tablist', () => {
     open('case');
-    const nav = screen.getByRole('navigation', { name: 'Expedientes abiertos' });
+    const nav = screen.getByRole('navigation', { name: 'Registros abiertos' });
     expect(within(nav).getAllByRole('listitem')).toHaveLength(5);
     expect(within(nav).queryByRole('tablist')).toBeNull();
     expect(within(nav).getByRole('button', { name: 'RMA-2026-0166' })).toHaveAttribute('aria-current', 'page');
@@ -70,6 +73,116 @@ describe('Consola 360°', () => {
   });
 });
 
+describe('Barra lateral', () => {
+  it('tiene exactamente la navegación acordada', () => {
+    open('case');
+    const nav = screen.getByRole('navigation', { name: 'Módulos' });
+    const groups = [...nav.querySelectorAll('.co-demo-side__group')].map((g) => [g.querySelector('.co-eyebrow')!.textContent, ...within(g as HTMLElement).getAllByRole('button').map((b) => b.getAttribute('aria-label'))]);
+    expect(groups).toEqual([
+      ['Operativa', 'Torre de control', 'Objetos', 'Colas vivas', 'Consola 360°'],
+      ['Taller y logística', 'Taller', 'Almacén WMS', 'Expediciones', 'Campo'],
+      ['Dirección', 'Analytics', 'Ajustes'],
+    ]);
+    expect(within(nav).getByRole('button', { name: 'Consola 360°' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('Fichas de cliente y material', () => {
+  const bar = () => within(screen.getByRole('navigation', { name: 'Registros abiertos' }));
+
+  it('cliente y referencia abren su pestaña sin cerrar el expediente, y la segunda vez la enfocan', () => {
+    open('case');
+    openFile();
+    fireEvent.click(screen.getByRole('link', { name: 'Cliente Industrial 014' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Cliente Industrial 014' })).toBeInTheDocument();
+    expect(bar().getAllByRole('listitem')).toHaveLength(6);
+
+    fireEvent.click(button('Volver a RMA-2026-0166'));
+    fireEvent.click(screen.getByRole('link', { name: '6SN1118-0DH21-0AA0' }));
+    expect(screen.getByRole('heading', { level: 1, name: '6SN1118-0DH21-0AA0' })).toBeInTheDocument();
+    expect(bar().getByRole('button', { name: 'REF · 6SN1118-0DH21-0AA0' })).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(bar().getByRole('button', { name: 'RMA-2026-0166' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Cliente Industrial 014' }));
+    expect(bar().getAllByRole('listitem')).toHaveLength(7);
+  });
+
+  it('al cerrar una ficha se vuelve al expediente de origen', () => {
+    open('case');
+    openFile();
+    fireEvent.click(screen.getByRole('link', { name: 'Cliente Industrial 014' }));
+    fireEvent.click(button('Cerrar CLI · Cliente Industrial 014'));
+    expect(screen.getByRole('heading', { level: 1, name: 'RMA-2026-0166' })).toBeInTheDocument();
+  });
+
+  it('el crédito y el histórico de la ficha cuadran con el expediente y con Objetos', () => {
+    const c = customerProfile('Cliente Industrial 014');
+    expect(c.credit).toEqual(caseFromCode('RMA-2026-0166').credit);
+    expect(OBJECTS.find((o) => o.key === 'clientes')!.rows.find((r) => r['name'] === c.name)).toMatchObject({ code: c.code, credit: 82, status: c.status.label });
+    const m = materialProfile('6SN1118-0DH21-0AA0');
+    expect(m.band!.low).toBeLessThan(m.band!.high);
+    expect(m.stock.every((s) => s.use === 'Solo piezas')).toBe(true); // Pricing AI: «Sin unidad propia»
+  });
+});
+
+describe('Triaje de un email sin vincular', () => {
+  const start = async () => {
+    open('case');
+    fireEvent.click(button('Email sin vincular'));
+    expect(screen.getByText(/Contacto no registrado/)).toHaveTextContent('Contacto no registrado (j.garcia@cliente014.example) · Posible empresa detectada por dominio: Cliente Industrial 014');
+    expect(screen.getByTestId('case-category')).toHaveTextContent('Sin categoría');
+    fireEvent.click(button('Vincular / Crear contacto'));
+    return within(await screen.findByRole('dialog'));
+  };
+  const choose = async (combo: HTMLElement, option: string) => {
+    fireEvent.click(combo);
+    const item = await screen.findByRole('option', { name: option });
+    // Base UI solo acepta un clic que empezó sobre la propia opción.
+    fireEvent.pointerDown(item, { pointerType: 'mouse' });
+    fireEvent.mouseMove(item);
+    fireEvent.click(item);
+    await waitFor(() => expect(combo).toHaveTextContent(option));
+  };
+
+  it('vincula el contacto, actualiza la categoría y lo añade al directorio', async () => {
+    const dialog = await start();
+    expect(dialog.getByRole('combobox', { name: 'Empresa' })).toHaveValue('Cliente Industrial 014');
+    expect(dialog.getByRole('textbox', { name: /^Email/ })).toHaveValue('j.garcia@cliente014.example');
+    fireEvent.click(dialog.getByRole('button', { name: 'Vincular contacto' }));
+    expect(dialog.getByText('Escribe el nombre del contacto.')).toBeInTheDocument();
+    expect(dialog.getByText('Elige una categoría.')).toBeInTheDocument();
+
+    fireEvent.change(dialog.getByRole('textbox', { name: /^Nombre/ }), { target: { value: 'Julia García' } });
+    fireEvent.change(dialog.getByRole('textbox', { name: 'Cargo' }), { target: { value: 'Jefatura de turno' } });
+    await choose(dialog.getByRole('combobox', { name: /Categoría del caso/ }), 'RMA');
+    fireEvent.click(dialog.getByRole('button', { name: 'Vincular contacto' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Vincular contacto' })).toBeNull());
+    expect(screen.queryByText(/Contacto no registrado/)).toBeNull();
+    expect(screen.getByTestId('case-category')).toHaveTextContent('RMA');
+    expect(screen.queryByRole('button', { name: 'Email sin vincular' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Cliente Industrial 014' }));
+    const contacts = screen.getByRole('table', { name: 'Contactos de la empresa' });
+    expect(within(contacts).getByText('Julia García')).toBeInTheDocument();
+    expect(within(contacts).getAllByRole('row')).toHaveLength(5);
+  });
+
+  // Teclear una empresa que no existe se comprueba en Chromium (scripts/audit-demos.mjs): jsdom no emite el InputEvent real.
+  it('una empresa nueva pide su nombre y no admite repetir una existente', async () => {
+    const dialog = await start();
+    const company = dialog.getByRole('combobox', { name: 'Empresa' });
+    act(() => company.focus());
+    fireEvent.keyDown(company, { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: '+ Nueva empresa' }));
+    const name = await dialog.findByRole('textbox', { name: /^Nombre de la nueva empresa/ });
+    fireEvent.click(dialog.getByRole('button', { name: 'Vincular contacto' }));
+    expect(dialog.getByText('Escribe el nombre de la empresa.')).toBeInTheDocument();
+    fireEvent.change(name, { target: { value: 'cliente industrial 014' } });
+    expect(dialog.getByText('Ya existe: elígela en la lista.')).toBeInTheDocument();
+  });
+});
+
 describe('Presupuesto', () => {
   it('aplicar el precio sugerido sube el margen del 40 % y desbloquea Emitir', () => {
     open('quote');
@@ -105,11 +218,13 @@ describe('Presupuesto', () => {
     expect(screen.getByText('Portes peninsulares 24 h')).toBeInTheDocument();
   });
 
-  it('conserva las ediciones al ir a otra vista y volver', () => {
+  it('conserva las ediciones al ir a otra vista y volver', async () => {
     open('quote');
     fireEvent.click(screen.getAllByRole('button', { name: 'Aplicar precio sugerido' })[0]!);
-    fireEvent.click(button('Expedientes'));
-    fireEvent.click(button('Presupuestos'));
+    fireEvent.click(button('Objetos'));
+    expect(screen.queryByTestId('quote-margin')).not.toBeVisible();
+    fireEvent.click(button('Vistas del Kitchen Sink'));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Presupuesto' }));
     expect(screen.getByTestId('quote-margin')).toHaveTextContent('46,1 %');
   });
 });
@@ -163,6 +278,13 @@ describe('Objetos', () => {
     const menu = await screen.findByRole('menu');
     expect(container.contains(menu)).toBe(false);
     expect(within(menu).getByRole('menuitem', { name: 'Abrir expediente' })).toBeInTheDocument();
+  });
+
+  it('un cliente abre su ficha en la Consola', () => {
+    open('objects');
+    fireEvent.click(screen.getByRole('tab', { name: /^Clientes/ }));
+    fireEvent.click(screen.getAllByRole('link')[0]!);
+    expect(screen.getByRole('heading', { level: 1, name: 'Cliente Final 102' })).toBeInTheDocument();
   });
 
   it('un código abre su expediente en la Consola', () => {
