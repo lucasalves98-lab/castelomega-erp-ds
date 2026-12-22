@@ -319,6 +319,20 @@ describe('Table · aria-sort controlado', () => {
 });
 
 describe('Teclado', () => {
+  it('Combobox controlado: no pierde lo tecleado si el padre recrea `items` a media escritura', async () => {
+    const ui = (n: number) => <Combobox label="Empresa" value="a" items={[{ value: 'a', label: 'Alfa' }, { value: 'b', label: `Beta ${n}` }]} />;
+    const { rerender } = render(ui(0));
+    const input = screen.getByRole('combobox', { name: 'Empresa' });
+    act(() => input.focus());
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    await screen.findByRole('listbox');
+    fireEvent.change(input, { target: { value: 'Be' } });
+    rerender(ui(1));
+    expect(input).toHaveValue('Be');
+    rerender(ui(2));
+    expect(input).toHaveValue('Be');
+  });
+
   it('Combobox: flechas resaltan, Intro selecciona', async () => {
     const onValueChange = vi.fn();
     render(<Combobox label="Referencia" items={['6SN1118', '6SL3120', '6SE7022']} onValueChange={onValueChange} />);

@@ -29,7 +29,7 @@ describe('index.css · orden de capas e imports', () => {
       './03-legacy-bridge.css',
       './04-base.css',
     ]);
-    expect(imports.some((i) => i.startsWith('@fontsource/chakra-petch/'))).toBe(true);
+    expect(imports.some((i) => i.includes('chakra-petch'))).toBe(false); // local, en 04-base.css
     expect(imports).toContain('@fontsource-variable/inter/index.css');
     expect(imports).toContain('@fontsource-variable/jetbrains-mono/index.css');
   });

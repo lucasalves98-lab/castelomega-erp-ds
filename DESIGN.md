@@ -261,10 +261,12 @@ Reglas:
 |---|---|
 | `TopBar` | `48px` · `tone="surface"` por defecto (superficie + borde `1px`); `tone="inverse"` (grafito, el de v1) solo como prop explícita |
 | `WorkspaceBar` | `34px` |
-| `Stepper` | `26px` |
+| `Stepper` | `32px` (resumen móvil incluido) |
 | `CardHeader` | `36–38px` |
 | Controles | `sm 28px` · `md 32px` · `lg 36px` |
 | Filas de tabla | `compact 34px` · `default 40px` |
+
+Estas medidas incluyen borde y relleno: `04-base.css` fija `box-sizing: border-box` solo en elementos `.co-*`, sin tocar el ERP anfitrión.
 
 ### 8.3 Elevación en modo oscuro
 
@@ -355,7 +357,7 @@ Las **80** variables del archivo de tokens de v1 (carpeta CastelOmega del reposi
 
 ## 12. Componentes (Components) — Fase 2
 
-Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y alturas salen de las secciones anteriores; aquí solo lo que no es un token.
+Reglas normativas de los 40 componentes de `@ds` (`src/components/`). Valores y alturas salen de las secciones anteriores; aquí solo lo que no es un token.
 
 ### 12.1 Capas flotantes
 
@@ -376,12 +378,67 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 - `TopBar`: `48px`, `tone="surface"` por defecto (superficie + borde `1px`, el indicador rojo de `2px` es el único acento); `tone="inverse"` (grafito, aspecto v1) solo como prop explícita.
 - `Tabs`: `34px`, indicador rojo de `2px`, etiquetas en `nowrap` con scroll horizontal propio (nunca parten en dos líneas a `390px`).
 - `Card`: cabecera fina de `36–38px` con icono lineal de `15px`; la prop `icon` de v1 ya no pinta tesela roja.
-- `Stepper`: `26px`, nodos de `18px`, paso actual con anillo de marca de `2px`; en contenedores `< 560px` solo el paso actual lleva etiqueta.
+- `Stepper`: path segmentado de `32px`, radio `6px` y borde `1px` `--co-border-subtle`, con segmentos iguales separados por filos de `1px`. Sin círculos ni números. Iconos Phosphor de `14px`:
+  - *Completado*: `CheckCircle` en `--co-success-fg`, texto `--co-fg-secondary`, fondo `--co-success-bg` rebajado sobre `surface`.
+  - *En curso*: icono `duotone`, texto `500` `--co-fg-primary`, fondo `--co-bg-elevated` e indicador inferior de `2px` en `--co-brand`. Con `status="blocked"` / `"error"` el indicador pasa a `--co-warning-fg` / `--co-danger-fg` y se añade un reloj / aviso de `12px`: el estado nunca depende solo del color.
+  - *Pendiente*: icono `regular`, texto `--co-fg-muted`, fondo `--co-bg-subtle`.
+  - `icon` es opcional: un paso v1 sin él muestra un rombo de `7px`, centrado en la misma caja de `14px`.
+  - En contenedores `≤ 640px` se resume en `Paso 3/8 · Presupuesto` más una barra de tramos de `4px` (la lista completa sigue disponible para lectores de pantalla).
 
 ### 12.4 Datos
 
 - `Table`: cada `<th>` ordenable escribe `aria-sort` (`ascending` · `descending` · `none`); columnas `align="right"` con `tabular-nums`; el `↕` inactivo va en `--co-fg-disabled` (claro) / `--co-fg-muted` (oscuro) y la columna ordenada en `--co-fg-primary`; fila seleccionada con indicador de `2px`.
 - `Badge`: `soft` (con icono en tonos de estado), `outline` y `dot`. `tone="brand"` de v1 se pinta neutro reforzado: el rojo de marca no es un estado.
+- `ProgressBar`: pista de `6px` en `--co-border-default` y relleno `--co-data-1`; los tonos de estado solo cuando el valor cruza un umbral. El valor va siempre escrito en `mono` y el umbral es una marca vertical de `2px` con texto accesible.
+- `Timeline`: marcas de `24px` con icono de `14px` unidas por un hilo de `1px`; título, autor y hora en una línea y detalle debajo. El tono solo tiñe el icono. El orden lo decide quien la usa (en trazas de caso, lo último arriba).
 - `KeyValueList`: valores que parten por cualquier punto y badges que envuelven, para columnas de `240–272px`.
 - Importes y cifras con `formatNumber` (es-ES, millares siempre agrupados: `1.284,40 €`).
 
+---
+
+## 13. Patrones de consola (Patterns) — Fase 3
+
+Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo*.tsx`). No son componentes publicados de `@ds`: el contrato son los 40 de §12.
+
+### 13.1 Armazón
+
+| Pieza | Medida | Regla |
+|---|---|---|
+| Sidebar | `208px` ↔ `52px` | Botón y atajo `[` (ignorado mientras se escribe). Ítem activo: icono `duotone` + indicador de `2px`. En `≤ 900px` pasa a `Drawer` izquierdo. |
+| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. Admite casos de cualquier tipo y fichas (`CLI · …`, `REF · …`). La pestaña activa siempre queda a la vista. |
+| Cabecera de expediente | `42px`, 1 línea | Eyebrow de serie, código en `page-title`, estados y `Volver`. No repite cliente ni referencia: viven en el inspector. |
+| Inspector izquierdo | `256px` ↔ rail `40px` | Cliente con sus notas fijadas (máximo dos; el resto se cuenta), equipo, Ownership con cola y códigos anteriores, y aviso de crédito si el rol lo permite. |
+| Panel derecho | `272px` ↔ rail `40px` | Abierto en `≥ 1680px`; por debajo, rail + `Drawer`. Solo `Siguiente acción` y `Relacionados`. |
+| Contenedor | hasta `--co-container-max` | Nunca `1600px`. |
+
+### 13.2 Editor de presupuesto
+
+- Lo gobierna el ancho del **contenedor**, no el del viewport: `≥ 1040px` rejilla `minmax(680px, 1fr) 316px`; por debajo, `Pricing AI` pasa a barra resumen + `Drawer`.
+- La tabla `Partidas` muestra siempre sus 7 columnas sin scroll horizontal. En contenedores `≤ 560px` cada partida se pliega en dos líneas con las cifras etiquetadas.
+- Economía en vivo: barra de `52px` pegada (`sticky`) al pie de la tabla. El suelo de margen se comunica con icono + texto, nunca solo con color.
+- `Emitir presupuesto` es el único primario de la vista; `Aplicar precio sugerido` es secundario. Mientras el Approval Gate bloquee, el primario queda deshabilitado en neutro (§3.4).
+
+### 13.3 Vista de objetos
+
+- Object Switcher de `38px`: `Tabs` con contadores tabulares; en escritorio entra sin scroll interno, en móvil hace scroll propio.
+- Filas a `34px`, códigos en `--co-fg-link`, estados con `Badge variant="dot"`, importes en `mono` a la derecha.
+- En `≤ 640px` quedan las columnas esenciales y los filtros se pliegan tras `Filtros (N)`.
+
+### 13.4 Ciclos de caso y triaje
+
+- El `Stepper` sigue al **tipo** de caso: sin categorizar (3 fases, `blocked` en `Triaje`), RMA (8), Oferta (6) y Soporte Técnico (5). Campo y Reclamación comparten el de RMA mientras negocio no defina el suyo.
+- La barra de triaje es un `Alert` compacto bajo el `Stepper`, solo mientras el caso espera una decisión: vincular contacto, categorizar, transferir y, en Soporte, la salida. Un único primario: el paso que desbloquea el siguiente. Desaparece al decidir.
+- La empresa sugerida por dominio se confirma siempre a mano. `+ Nueva empresa` está disponible aunque la búsqueda no coincida.
+- Transferir exige cola destino y motivo; ambos quedan en `Actividad`.
+- Categorizar o transformar es **el mismo caso**: cambia ciclo y código, el anterior pasa a `previousCodes` y se conservan emails, carpeta, muro y traza.
+- Lo que nace en Soporte lleva el chip `Origen: Soporte · TEC-03 · 45 min` (`Badge` `outline` con candado) y un registro de soporte congelado, sobre `--co-bg-subtle` y sin controles.
+
+### 13.5 Fichas 360° de cliente y de material
+
+- El nombre del cliente y la referencia del equipo son enlaces de registro: `--co-fg-link` más `ArrowSquareOut` de `12px` al pasar el ratón o con foco (siempre visible en táctil). Abren su pestaña o la enfocan; el caso de origen no se cierra.
+- Cliente, 6 pestañas: Resumen, Contactos, Datos de empresa, Casos, Presupuestos y Control y Facturación. Material, 5: Resumen técnico, Diagnóstico e IA, Casos y RMAs, Stock y Almacén, y Pricing y Facturación. Ninguna métrica económica fuera de la última.
+- **Roles.** `Ver como` en la cabecera. Sin permiso económico la pestaña y las columnas de dinero **no existen**: no se muestran vacías, tapadas ni deshabilitadas. Lo que un rol ve pero no puede editar lleva candado y dice quién puede.
+- Una misma cifra sale de un único origen: la facturación del listado, la de la ficha y la suma de su desglose coinciden (`tests/case-flow.test.ts`).
+- Tablas a `34px` con facetas en `Select` y búsqueda instantánea. En `≤ 640px` quedan código, estado y el dato que decide.
+- Todo dato de mercado lleva su antigüedad; por encima de 30 días, aviso.
+- Contenedor `≥ 1100px`: principal + lateral de `316px`; por debajo, una columna.

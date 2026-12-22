@@ -13,22 +13,30 @@
     width: auto;
   }
 
+  /* Tinta sobre claro, blanco sobre oscuro. Las variables se heredan del
+     [data-theme] más cercano: una TopBar «inverse» dentro de un tema claro
+     recibe el logo blanco. */
+  :where([data-theme="light"]) {
+    --co-logo-ink: block;
+    --co-logo-white: none;
+  }
+
+  :where([data-theme="dark"]) {
+    --co-logo-ink: none;
+    --co-logo-white: block;
+  }
+
+  .co-logo__img--ink { display: var(--co-logo-ink, block); }
+  .co-logo__img--white { display: var(--co-logo-white, none); }
+
   .co-logo--stacked {
     flex-direction: column;
     gap: calc(var(--co-logo-h, 28px) * 0.08);
   }
 
+  /* Respaldo SVG: el wordmark sigue al tema salvo tone="white". */
   .co-logo--white {
     color: var(--co-fg-inverse);
-  }
-
-  .co-logo--ink {
-    color: var(--co-logo-graphite);
-  }
-
-  /* En oscuro, «ink» sería ilegible: el wordmark sigue al tema. */
-  [data-theme="dark"] .co-logo--ink {
-    color: var(--co-fg-primary);
   }
 
   .co-logo__mark {

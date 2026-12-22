@@ -6,7 +6,7 @@
  *
  * 25 componentes drop-in con la firma v1 (CLAUDE.md §3.1) + los helpers que
  * el ERP también importa (`RadioGroup`, `StatGrid`, `Field`, `Legend`,
- * `formatNumber`, `seriesColor`, `LOGO_SOURCES`) + 13 componentes nuevos ERP v2
+ * `formatNumber`, `seriesColor`, `LOGO_SOURCES`) + 15 componentes nuevos ERP v2
  * (CLAUDE.md §3.2). El contrato lo fija tests/ds-contract.test.ts.
  */
 export * from './tokens/color';
@@ -62,7 +62,7 @@ export type { BarChartProps, ChartFrameProps, ChartSeries, LegendItem, LineChart
 export { Logo, LOGO_SOURCES } from './components/Logo/Logo';
 export type { LogoProps, LogoTone, LogoVariant } from './components/Logo/Logo';
 
-/* ---- 13 nuevos ERP v2 ---- */
+/* ---- 15 nuevos ERP v2 ---- */
 export { Drawer } from './components/Drawer/Drawer';
 export type { DrawerProps } from './components/Drawer/Drawer';
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu';
@@ -89,6 +89,10 @@ export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps } from './components/EmptyState/EmptyState';
 export { Skeleton } from './components/Skeleton/Skeleton';
 export type { SkeletonProps } from './components/Skeleton/Skeleton';
+export { ProgressBar } from './components/ProgressBar/ProgressBar';
+export type { ProgressBarProps } from './components/ProgressBar/ProgressBar';
+export { Timeline } from './components/Timeline/Timeline';
+export type { TimelineItem, TimelineProps } from './components/Timeline/Timeline';
 
 /* ---- Infraestructura de capas (pila de Escape) ---- */
 export { isTopLayer, layerStack } from './components/_shared/layers';

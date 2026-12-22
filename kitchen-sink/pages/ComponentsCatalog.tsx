@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
   Alert, Badge, BarChart, Button, Card, Checkbox, Combobox, ContextMenu, DataToolbar, Dialog, Drawer, DropdownMenu, EmptyState,
-  FilterChip, formatNumber, ICON_NAMES, Icon, IconButton, Input, KeyValueList, LineChart, Logo, Popover, Radio, RadioGroup, SectionHead,
-  SegmentedControl, Select, Skeleton, Sparkline, Stat, StatGrid, Stepper, Switch, Table, Tabs, Tag, Tooltip, TopBar, V1_ICONS,
+  FilterChip, formatNumber, ICON_NAMES, Icon, IconButton, Input, KeyValueList, LineChart, Logo, Popover, ProgressBar, Radio, RadioGroup, SectionHead,
+  SegmentedControl, Select, Skeleton, Sparkline, Stat, StatGrid, Stepper, Switch, Table, Tabs, Tag, Timeline, Tooltip, TopBar, V1_ICONS,
   useToast, type TableSort,
 } from '@ds';
 import { COMBO_ITEMS, MONTHS, PRIORITY_LABEL, RMA_ROWS, STATUS_LABEL, STATUS_TONE, eur, rmaColumns } from './catalog/data';
@@ -345,6 +345,7 @@ function Navigation() {
     </>
   );
   const steps = [{ label: 'Recepción' }, { label: 'Diagnóstico' }, { label: 'Presupuesto', meta: 'Emitido 12/03' }, { label: 'Reparación' }, { label: 'Pruebas' }, { label: 'Envío' }];
+  const iconSteps = steps.map((s, i) => ({ ...s, icon: ['inbox', 'file-search', 'calculator', 'wrench', 'gauge', 'truck'][i] }));
   return (
     <Card id="cat-navegacion" icon="sidebar" title="Estructura y navegación" eyebrow="TopBar · Tabs · Stepper · SectionHead · Card">
       <div className="co-ks-demos">
@@ -372,16 +373,17 @@ function Navigation() {
             ]}
           />
         </Demo>
-        <Demo label="Stepper 26px · nodos 18px (activo / en espera / incidencia / compacto)" wide>
+        <Demo label="Stepper 32px · con iconos / v1 sin iconos / en espera / incidencia / compacto" wide>
           <div className="co-ks-stack-sm">
+            <Stepper steps={iconSteps} current={2} />
             <Stepper steps={steps} current={2} />
-            <Stepper steps={steps} current={3} status="blocked" />
-            <Stepper steps={steps} current={4} status="error" />
-            <Stepper steps={steps} current={2} size="compact" />
+            <Stepper steps={iconSteps} current={3} status="blocked" />
+            <Stepper steps={iconSteps} current={4} status="error" />
+            <Stepper steps={iconSteps} current={2} size="compact" />
           </div>
         </Demo>
         <Demo label="Stepper vertical">
-          <Stepper steps={steps.slice(0, 4)} current={1} orientation="vertical" />
+          <Stepper steps={iconSteps.slice(0, 4)} current={1} orientation="vertical" />
         </Demo>
         <Demo label="SectionHead page / section" wide>
           <div className="co-ks-stack-sm">
@@ -486,8 +488,24 @@ function Data() {
 
 function States() {
   return (
-    <Card id="cat-estados" icon="activity" title="Estados y feedback" eyebrow="Badge · Tag · Alert · Stat · EmptyState · Skeleton">
+    <Card id="cat-estados" icon="activity" title="Estados y feedback" eyebrow="Badge · Tag · Alert · Stat · ProgressBar · Timeline · EmptyState · Skeleton">
       <div className="co-ks-demos">
+        <Demo label="ProgressBar · parte de un total, con umbral opcional">
+          <div className="co-ks-stack-sm">
+            <ProgressBar label="Crédito dispuesto" value={12300} max={15000} valueText="12.300 € de 15.000 €" tone="warning" marker={{ value: 12000, label: 'Aviso al 80 %' }} note="Quedan 2.700 €" />
+            <ProgressBar label="Etapa de disparo en cortocircuito" value={42} />
+          </div>
+        </Demo>
+        <Demo label="Timeline · traza de un registro">
+          <Timeline
+            label="Traza de ejemplo"
+            items={[
+              { id: '1', icon: 'transfer', tone: 'info', title: 'Transferido a Comercial', actor: 'Admin SAT 01', when: '22/12 · 10:15', children: 'Motivo: el cliente pide precio de un equipo nuevo.' },
+              { id: '2', icon: 'mail', title: 'Email entrante del cliente', when: '22/12 · 08:47' },
+              { id: '3', icon: 'inbox', title: 'Expediente abierto', actor: 'Admin SAT 01', when: '21/12 · 09:40' },
+            ]}
+          />
+        </Demo>
         <Demo label="Badge soft (con icono) · dot · outline · count">
           <div className="co-ks-stack-sm">
             <div className="co-ks-row">
@@ -638,7 +656,7 @@ function Iconography() {
   return (
     <Card id="cat-iconos" icon="layout-grid" title="Iconografía y logo" eyebrow={`${v1.length} nombres v1 + ${v2.length} semánticos v2 · Phosphor`}>
       <div className="co-ks-demos">
-        <Demo label="Logo · fallback SVG (Fase 3 → PNG oficiales)" wide>
+        <Demo label="Logo · PNG oficiales (horizontal, apilado, isotipo y tono blanco)" wide>
           <div className="co-ks-row co-ks-row--logos">
             <Logo height={28} />
             <Logo variant="stacked" height={48} />
@@ -683,14 +701,14 @@ function Iconography() {
   );
 }
 
-/** Catálogo interactivo de los 38 componentes de @ds + banco de estrés de portales. */
+/** Catálogo interactivo de los 40 componentes de @ds + banco de estrés de portales. */
 export function ComponentsCatalog() {
   return (
     <>
       <header className="co-ks-pagehead">
         <h1 className="co-ks-pagehead__title">Catálogo de componentes</h1>
         <p className="co-ks-pagehead__text">
-          Los 25 componentes drop-in de <code>@ds</code> y los 13 nuevos ERP v2 sobre <code>@base-ui/react</code> y <code>@phosphor-icons/react</code>.
+          Los 25 componentes drop-in de <code>@ds</code> y los 15 nuevos ERP v2 sobre <code>@base-ui/react</code> y <code>@phosphor-icons/react</code>.
           Tema y densidad se cambian arriba; todo lo flotante sale por Portal a <code>&lt;body&gt;</code>.
         </p>
       </header>

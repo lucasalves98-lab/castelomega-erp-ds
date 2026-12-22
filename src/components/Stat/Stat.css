@@ -82,15 +82,18 @@
   .co-stat-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1px;
     border: 1px solid var(--co-border-default);
     border-radius: var(--co-radius-md);
-    background: var(--co-border-default);
+    background: var(--co-bg-surface);
     overflow: hidden;
   }
 
+  /* Cada celda pinta su filo derecho e inferior; los exteriores quedan recortados.
+     Así una última fila incompleta no deja un hueco de color de borde. */
   .co-stat-grid > .co-stat {
+    margin: 0 -1px -1px 0;
     padding: var(--co-space-3) var(--co-space-4);
-    background: var(--co-bg-surface);
+    border: solid var(--co-border-default);
+    border-width: 0 1px 1px 0;
   }
 }

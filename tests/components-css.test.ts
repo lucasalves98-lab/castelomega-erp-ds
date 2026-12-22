@@ -48,6 +48,10 @@ describe('CSS de componentes', () => {
     expect(raw).not.toMatch(/\bblack\b|rgb\(\s*0\s*,\s*0\s*,\s*0/);
   });
 
+  it('las mezclas de color no usan oklch: interpolar el matiz desde el blanco tiñe de rosa', () => {
+    for (const f of files) expect(strip(readRepoFile(f)), f).not.toMatch(/color-mix\(in oklch/);
+  });
+
   it('uppercase solo en micro-eyebrows de 11px', () => {
     for (const f of files) {
       const css = parseCssFile(f);

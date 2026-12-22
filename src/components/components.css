@@ -26,6 +26,8 @@
 @import "./Tag/Tag.css";
 @import "./Alert/Alert.css";
 @import "./Stat/Stat.css";
+@import "./ProgressBar/ProgressBar.css";
+@import "./Timeline/Timeline.css";
 @import "./EmptyState/EmptyState.css";
 @import "./Card/Card.css";
 @import "./SectionHead/SectionHead.css";
