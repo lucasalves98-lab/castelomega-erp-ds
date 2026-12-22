@@ -2,7 +2,7 @@
 /**
  * Auditoría visual de cierre de fase (CLAUDE.md §6.4).
  *
- *   npm run build && npm run audit:visual [-- --out <carpeta>]
+ *   npm run build && npm run audit:visual [-- --out <carpeta>] [-- --view case,quote]
  *
  * Sirve dist/ con `vite preview`, abre el Kitchen Sink en Chromium headless
  * (el del entorno: no se ejecuta `playwright install`) y, para cada viewport
@@ -16,13 +16,17 @@
  * En la vista Componentes abre además los portales (Dialog, Drawer,
  * DropdownMenu, Select, CommandPalette, Drawer→Dialog, Dialog→Dialog) y
  * verifica que cuelgan de <body>, que no desbordan y que Escape cierra solo
- * la capa superior. Guarda capturas en --out (por defecto test-results/visual).
+ * la capa superior. En las vistas críticas (Consola 360°, Presupuesto y
+ * Objetos) añade las comprobaciones de scripts/audit-demos.mjs y guarda en
+ * test-results/visual-fase3/ las capturas de entrega. Guarda capturas en --out (por defecto test-results/visual).
  * Cierra siempre el servidor y el navegador, también si algo falla.
  */
-import { mkdir } from 'node:fs/promises';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { auditDemo } from './audit-demos.mjs';
 
 const VIEWPORTS = [
   { width: 1366, height: 768 },
@@ -30,11 +34,20 @@ const VIEWPORTS = [
   { width: 2560, height: 1440 },
   { width: 390, height: 844 },
 ];
+const VIEWS = ['tokens', 'components', 'case', 'quote', 'objects'];
+const DEMO_NAMES = { case: 'case-console', quote: 'quote-pricing', objects: 'objects-table' };
+const DELIVERABLES = [
+  'case-console-1920x1080-dark', 'case-console-1920x1080-light', 'case-console-1366x768-dark', 'quote-pricing-1920x1080-dark', 'quote-pricing-2560x1440-light',
+  'objects-table-1366x768-light', 'objects-table-1920x1080-dark', 'case-console-390x844-light', 'objects-table-390x844-dark',
+];
 const THEMES = ['light', 'dark'];
 const LAYERS = ['co-tokens', 'co-legacy', 'co-base', 'co-components', 'co-utilities'];
 
 const outArg = process.argv.indexOf('--out');
 const outDir = resolve(outArg > -1 ? process.argv[outArg + 1] : 'test-results/visual');
+const onlyArg = process.argv.indexOf('--view');
+const only = onlyArg > -1 ? process.argv[onlyArg + 1].split(',') : null;
+const deliverDir = resolve('test-results/visual-fase3');
 
 /** Se ejecuta dentro de la página. */
 function inspectPage(expectedLayers) {
@@ -67,14 +80,16 @@ function inspectPage(expectedLayers) {
   const layers = seen.filter((n) => expectedLayers.includes(n));
 
   const root = document.documentElement;
+  const loaded = (family) => [...document.fonts].some((f) => f.family.replaceAll('"', '') === family && f.status === 'loaded');
   return {
     overflowX: root.scrollWidth - root.clientWidth,
     black,
     layers,
     fonts: {
-      chakra: document.fonts.check('600 16px "Chakra Petch"'),
-      inter: document.fonts.check('400 16px "Inter Variable"'),
-      mono: document.fonts.check('400 16px "JetBrains Mono Variable"'),
+      // Cargada de verdad (no solo declarada), en el peso que use la vista.
+      chakra: loaded('Chakra Petch'),
+      inter: loaded('Inter Variable'),
+      mono: loaded('JetBrains Mono Variable'),
     },
     fails: [...document.querySelectorAll('.co-ks-verdict--fail')].map((n) => n.closest('section')?.id + ': ' + n.textContent),
     verdicts: document.querySelectorAll('.co-ks-verdict').length,
@@ -128,146 +143,157 @@ async function scenario(page, name, open, { close = 'Escape', expectLayers, shot
 
 try {
   await mkdir(outDir, { recursive: true });
+  await mkdir(deliverDir, { recursive: true });
   server = await preview({ preview: { port: 4173, strictPort: false, open: false }, logLevel: 'error' });
   const base = server.resolvedUrls?.local?.[0];
   if (!base) throw new Error('vite preview no expuso URL local');
 
   browser = await chromium.launch();
 
-  for (const view of ['tokens', 'components']) {
-    for (const vp of VIEWPORTS) {
-      for (const theme of THEMES) {
-        const context = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
-        const page = await context.newPage();
-        const consoleErrors = [];
-        page.on('console', (msg) => msg.type() === 'error' && consoleErrors.push(msg.text()));
-        page.on('pageerror', (err) => consoleErrors.push(String(err)));
+  const jobs = VIEWS.filter((v) => !only || only.includes(v)).flatMap((view) => VIEWPORTS.flatMap((vp) => THEMES.map((theme) => ({ view, vp, theme }))));
+  /** Una combinación aislada: contexto propio, sin estado compartido. */
+  const run = async ({ view, vp, theme }) => {
+    const context = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const consoleErrors = [];
+    page.on('console', (msg) => msg.type() === 'error' && consoleErrors.push(msg.text()));
+    page.on('pageerror', (err) => consoleErrors.push(String(err)));
 
-        await page.goto(`${base}?theme=${theme}&density=standard&view=${view}`, { waitUntil: 'networkidle' });
-        await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(300);
-        const r = await page.evaluate(inspectPage, LAYERS);
+    await page.goto(`${base}?theme=${theme}&density=standard&view=${view}`, { waitUntil: 'networkidle' });
+    // En móvil, Objetos no muestra nada en mono: se pide para comprobar que el archivo existe.
+    await page.evaluate(() => document.fonts.load('400 16px "JetBrains Mono Variable"').then(() => document.fonts.ready));
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(inspectPage, LAYERS);
 
-        const problems = [];
-        if (r.overflowX > 0) problems.push(`desbordamiento horizontal ${r.overflowX}px`);
-        if (r.black.length) problems.push(`negro puro: ${r.black.join('; ')}`);
-        if (r.layers.join() !== LAYERS.join()) problems.push(`orden de capas: ${r.layers.join(' → ')}`);
-        if (!r.fonts.chakra || !r.fonts.inter || !r.fonts.mono) problems.push(`fuentes: ${JSON.stringify(r.fonts)}`);
-        if (view === 'tokens') {
-          if (r.fails.length) problems.push(`veredictos fallidos: ${r.fails.join('; ')}`);
-          if (r.verdicts === 0) problems.push('la galería no renderizó veredictos');
-        }
-
-        const tag = `${vp.width}x${vp.height}-${theme}`;
-        const name = `${view}-${tag}.png`;
-        await page.screenshot({ path: resolve(outDir, name), fullPage: true });
-
-        let extra = '';
-        if (view === 'components') {
-          const shot = async (n) => page.screenshot({ path: resolve(outDir, `portal-${n}-${tag}.png`) });
-          const click = (role, nameRx) => async () => {
-            const el = page.getByRole(role, { name: nameRx }).first();
-            await el.scrollIntoViewIfNeeded();
-            await el.click();
-          };
-          const runs = [
-            await scenario(page, 'dialog', click('button', /^Abrir Dialog$/), { expectLayers: 1, shotOf: shot }),
-            await scenario(page, 'drawer', click('button', /^Abrir Drawer$/), { expectLayers: 1, shotOf: shot }),
-            await scenario(page, 'dropdown', click('button', /^Acciones$/), { shotOf: shot }),
-            await scenario(page, 'select', click('combobox', /^Departamento$/), { shotOf: shot }),
-            await scenario(page, 'command', async () => {
-              await page.locator('body').click({ position: { x: 2, y: 2 } }).catch(() => undefined);
-              await page.keyboard.press('Control+k');
-            }, { expectLayers: 1, shotOf: shot }),
-          ];
-          // (a) Drawer dentro de contenedor overflow:hidden + z-index alto → Dialog
-          const a = await scenario(
-            page,
-            'drawer-dialog',
-            async () => {
-              const trap = page.getByTestId('trap').getByRole('button', { name: 'Abrir Drawer' });
-              await trap.scrollIntoViewIfNeeded();
-              await trap.click();
-              await page.waitForTimeout(300);
-              await page.getByRole('button', { name: 'Pedir aprobación' }).click();
-            },
-            { expectLayers: 2, shotOf: shot, close: null },
-          );
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(300);
-          const afterA = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
-          if (afterA !== 1) a.problems.push(`drawer-dialog: tras un Escape quedan ${afterA} capas (esperada 1: el Drawer)`);
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(300);
-          // (b) Dialog hijo sobre Dialog padre
-          const b = await scenario(
-            page,
-            'dialog-dialog',
-            async () => {
-              await click('button', /^Abrir Dialog padre$/)();
-              await page.waitForTimeout(250);
-              await page.getByRole('button', { name: 'Revisar condiciones' }).click();
-            },
-            { expectLayers: 2, shotOf: shot, close: null },
-          );
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(300);
-          const afterB = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
-          if (afterB !== 1) b.problems.push(`dialog-dialog: tras un Escape quedan ${afterB} capas (esperada 1: el padre)`);
-          await page.keyboard.press('Escape');
-          await page.waitForTimeout(300);
-          const afterB2 = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
-          if (afterB2 !== 0) b.problems.push(`dialog-dialog: tras dos Escape quedan ${afterB2} capas`);
-          for (const run of [...runs, a, b]) problems.push(...run.problems);
-
-          // Recortes de secciones clave (sin la cabecera sticky del Kitchen Sink encima)
-          await page.addStyleTag({ content: '.co-ks-topbar { position: static !important; }' });
-          const topbars = page.locator('#cat-navegacion .co-ks-demo').filter({ has: page.locator('.co-topbar') });
-          await topbars.first().scrollIntoViewIfNeeded();
-          const tb = await page.locator('#cat-navegacion .co-ks-demos').boundingBox();
-          const tb2 = await topbars.nth(1).boundingBox();
-          if (tb && tb2) {
-            await page.screenshot({ path: resolve(outDir, `topbar-inverse-vs-surface-${tag}.png`), clip: { x: tb.x, y: tb.y, width: tb.width, height: tb2.y + tb2.height - tb.y } });
-          }
-          for (const id of ['cat-formularios', 'cat-navegacion', 'cat-datos', 'cat-graficas', 'cat-estres']) {
-            const el = page.locator(`#${id}`);
-            await el.scrollIntoViewIfNeeded();
-            await el.screenshot({ path: resolve(outDir, `section-${id}-${tag}.png`) });
-          }
-          // Foco vs error: foco por teclado en el campo con error
-          const po = page.getByRole('textbox', { name: /PO formal del cliente/ });
-          await po.scrollIntoViewIfNeeded();
-          await po.focus();
-          await page.keyboard.press('ArrowRight');
-          await page.locator('#cat-formularios').screenshot({ path: resolve(outDir, `focus-vs-error-${tag}.png`) });
-          // Tooltip de gráfico (Base UI, portaled)
-          const bar = page.locator('#cat-graficas .co-chart__hit').nth(5);
-          await bar.scrollIntoViewIfNeeded();
-          await bar.hover();
-          await page.waitForTimeout(250);
-          const tipInBody = await page.evaluate(() => {
-            const t = document.querySelector('.co-chart__tip');
-            return t ? !document.getElementById('root').contains(t) : false;
-          });
-          if (!tipInBody) problems.push('tooltip de gráfico: no aparece en Portal');
-          await page.locator('#cat-graficas').screenshot({ path: resolve(outDir, `chart-tooltip-${tag}.png`) });
-          extra = ` · portales OK (${runs.length + 2} escenarios, Escape escalonado)`;
-        }
-
-        if (consoleErrors.length) problems.push(`consola: ${consoleErrors.join(' | ')}`);
-        const label = `${view.padEnd(10)} ${String(vp.width).padStart(4)}×${vp.height} ${theme.padEnd(5)}`;
-        if (problems.length) {
-          failures++;
-          console.log(`✗ ${label}  ${problems.join(' · ')}`);
-        } else {
-          const red = view === 'tokens' ? ` · ${r.verdicts} veredictos OK · rojo ${r.redShare.trim()}` : '';
-          console.log(`✓ ${label}  overflow 0px · consola 0${red}${extra} · ${name}`);
-        }
-        report.push({ view, ...vp, theme, problems });
-        await context.close();
-      }
+    const problems = [];
+    if (r.overflowX > 0) problems.push(`desbordamiento horizontal ${r.overflowX}px`);
+    if (r.black.length) problems.push(`negro puro: ${r.black.join('; ')}`);
+    if (r.layers.join() !== LAYERS.join()) problems.push(`orden de capas: ${r.layers.join(' → ')}`);
+    if (!r.fonts.chakra || !r.fonts.inter || !r.fonts.mono) problems.push(`fuentes: ${JSON.stringify(r.fonts)}`);
+    if (view === 'tokens') {
+      if (r.fails.length) problems.push(`veredictos fallidos: ${r.fails.join('; ')}`);
+      if (r.verdicts === 0) problems.push('la galería no renderizó veredictos');
     }
-  }
+
+    const tag = `${vp.width}x${vp.height}-${theme}`;
+    const demo = DEMO_NAMES[view];
+    const name = `${demo ?? view}-${tag}.png`;
+    let extra = '';
+    if (demo) {
+      const d = await auditDemo(page, { view, vp, capture: () => page.screenshot({ path: resolve(outDir, name) }) });
+      problems.push(...d.problems);
+      extra = ` · ${d.info}`;
+      if (DELIVERABLES.includes(`${demo}-${tag}`)) await copyFile(resolve(outDir, name), resolve(deliverDir, name));
+    } else await page.screenshot({ path: resolve(outDir, name), fullPage: true });
+
+    if (view === 'components') {
+      const shot = async (n) => page.screenshot({ path: resolve(outDir, `portal-${n}-${tag}.png`) });
+      const click = (role, nameRx) => async () => {
+        const el = page.getByRole(role, { name: nameRx }).first();
+        await el.scrollIntoViewIfNeeded();
+        await el.click();
+      };
+      const runs = [
+        await scenario(page, 'dialog', click('button', /^Abrir Dialog$/), { expectLayers: 1, shotOf: shot }),
+        await scenario(page, 'drawer', click('button', /^Abrir Drawer$/), { expectLayers: 1, shotOf: shot }),
+        await scenario(page, 'dropdown', click('button', /^Acciones$/), { shotOf: shot }),
+        await scenario(page, 'select', click('combobox', /^Departamento$/), { shotOf: shot }),
+        await scenario(page, 'command', async () => {
+          await page.locator('body').click({ position: { x: 2, y: 2 } }).catch(() => undefined);
+          await page.keyboard.press('Control+k');
+        }, { expectLayers: 1, shotOf: shot }),
+      ];
+      // (a) Drawer dentro de contenedor overflow:hidden + z-index alto → Dialog
+      const a = await scenario(
+        page,
+        'drawer-dialog',
+        async () => {
+          const trap = page.getByTestId('trap').getByRole('button', { name: 'Abrir Drawer' });
+          await trap.scrollIntoViewIfNeeded();
+          await trap.click();
+          await page.waitForTimeout(300);
+          await page.getByRole('button', { name: 'Pedir aprobación' }).click();
+        },
+        { expectLayers: 2, shotOf: shot, close: null },
+      );
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      const afterA = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      if (afterA !== 1) a.problems.push(`drawer-dialog: tras un Escape quedan ${afterA} capas (esperada 1: el Drawer)`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      // (b) Dialog hijo sobre Dialog padre
+      const b = await scenario(
+        page,
+        'dialog-dialog',
+        async () => {
+          await click('button', /^Abrir Dialog padre$/)();
+          await page.waitForTimeout(250);
+          await page.getByRole('button', { name: 'Revisar condiciones' }).click();
+        },
+        { expectLayers: 2, shotOf: shot, close: null },
+      );
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      const afterB = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      if (afterB !== 1) b.problems.push(`dialog-dialog: tras un Escape quedan ${afterB} capas (esperada 1: el padre)`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      const afterB2 = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].filter((e) => e.getClientRects().length > 0).length);
+      if (afterB2 !== 0) b.problems.push(`dialog-dialog: tras dos Escape quedan ${afterB2} capas`);
+      for (const run of [...runs, a, b]) problems.push(...run.problems);
+
+      // Recortes de secciones clave (sin la cabecera sticky del Kitchen Sink encima)
+      await page.addStyleTag({ content: '.co-ks-topbar { position: static !important; }' });
+      const topbars = page.locator('#cat-navegacion .co-ks-demo').filter({ has: page.locator('.co-topbar') });
+      await topbars.first().scrollIntoViewIfNeeded();
+      const tb = await page.locator('#cat-navegacion .co-ks-demos').boundingBox();
+      const tb2 = await topbars.nth(1).boundingBox();
+      if (tb && tb2) {
+        await page.screenshot({ path: resolve(outDir, `topbar-inverse-vs-surface-${tag}.png`), clip: { x: tb.x, y: tb.y, width: tb.width, height: tb2.y + tb2.height - tb.y } });
+      }
+      for (const id of ['cat-formularios', 'cat-navegacion', 'cat-datos', 'cat-graficas', 'cat-estres']) {
+        const el = page.locator(`#${id}`);
+        await el.scrollIntoViewIfNeeded();
+        await el.screenshot({ path: resolve(outDir, `section-${id}-${tag}.png`) });
+      }
+      // Foco vs error: foco por teclado en el campo con error
+      const po = page.getByRole('textbox', { name: /PO formal del cliente/ });
+      await po.scrollIntoViewIfNeeded();
+      await po.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.locator('#cat-formularios').screenshot({ path: resolve(outDir, `focus-vs-error-${tag}.png`) });
+      // Tooltip de gráfico (Base UI, portaled)
+      const bar = page.locator('#cat-graficas .co-chart__hit').nth(5);
+      await bar.scrollIntoViewIfNeeded();
+      await bar.hover();
+      await page.waitForTimeout(250);
+      const tipInBody = await page.evaluate(() => {
+        const t = document.querySelector('.co-chart__tip');
+        return t ? !document.getElementById('root').contains(t) : false;
+      });
+      if (!tipInBody) problems.push('tooltip de gráfico: no aparece en Portal');
+      await page.locator('#cat-graficas').screenshot({ path: resolve(outDir, `chart-tooltip-${tag}.png`) });
+      extra = ` · portales OK (${runs.length + 2} escenarios, Escape escalonado)`;
+    }
+
+    if (consoleErrors.length) problems.push(`consola: ${consoleErrors.join(' | ')}`);
+    const label = `${view.padEnd(10)} ${String(vp.width).padStart(4)}×${vp.height} ${theme.padEnd(5)}`;
+    if (problems.length) {
+      failures++;
+      console.log(`✗ ${label}  ${problems.join(' · ')}`);
+    } else {
+      const red = view === 'tokens' ? ` · ${r.verdicts} veredictos OK · rojo ${r.redShare.trim()}` : '';
+      console.log(`✓ ${label}  overflow 0px · consola 0${red}${extra} · ${name}`);
+    }
+    report.push({ view, ...vp, theme, problems });
+    await context.close();
+  };
+  // Varias a la vez, sin pasar de los núcleos disponibles.
+  const worker = async () => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) await run(job);
+  };
+  await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
 } catch (err) {
   failures++;
   console.error('✗ auditoría abortada:', err);

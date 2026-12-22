@@ -1,6 +1,19 @@
+import type { IconName } from '@ds';
+
 export type Theme = 'light' | 'dark';
 export type Density = 'standard' | 'compact';
-export type View = 'tokens' | 'components' | 'contract';
+export type View = 'tokens' | 'components' | 'contract' | 'case' | 'quote' | 'objects';
+
+/** Vistas del Kitchen Sink. `demo`: vista crítica a pantalla completa con el armazón del ERP. */
+export const VIEWS: readonly { value: View; label: string; icon: IconName; demo?: boolean }[] = [
+  { value: 'tokens', label: 'Tokens', icon: 'layout-grid' },
+  { value: 'components', label: 'Componentes', icon: 'boxes' },
+  { value: 'contract', label: 'Contrato @ds', icon: 'list' },
+  { value: 'case', label: 'Consola 360°', icon: 'cpu', demo: true },
+  { value: 'quote', label: 'Presupuesto', icon: 'file-text', demo: true },
+  { value: 'objects', label: 'Objetos', icon: 'table', demo: true },
+];
+export const isDemo = (view: View): boolean => VIEWS.some((v) => v.value === view && v.demo);
 
 export interface Prefs {
   theme: Theme;
@@ -13,7 +26,7 @@ const DEFAULTS: Prefs = { theme: 'light', density: 'standard', view: 'tokens' };
 
 const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark';
 const isDensity = (v: unknown): v is Density => v === 'standard' || v === 'compact';
-const isView = (v: unknown): v is View => v === 'tokens' || v === 'components' || v === 'contract';
+const isView = (v: unknown): v is View => VIEWS.some((o) => o.value === v);
 
 /** Orden de prioridad: ?theme=&density=&view= en la URL > localStorage > defecto. */
 export function loadPrefs(): Prefs {

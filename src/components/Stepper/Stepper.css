@@ -1,5 +1,6 @@
 @layer co-components {
   .co-stepper-wrap {
+    position: relative;
     container-type: inline-size;
     min-width: 0;
   }
@@ -140,13 +141,68 @@
     flex: 0 1 auto;
   }
 
-  @container (max-width: 560px) {
-    .co-stepper--horizontal .co-stepper__step:not([aria-current]) .co-stepper__text {
-      display: none;
+  /* Resumen «Paso 3/8 · Presupuesto» (solo en contenedores estrechos). */
+  .co-stepper__summary {
+    display: none;
+    align-items: center;
+    gap: var(--co-space-1-5);
+    min-height: var(--co-h-stepper);
+    color: var(--co-fg-primary);
+    font: var(--co-text-control);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .co-stepper__count {
+    color: var(--co-fg-secondary);
+  }
+
+  .co-stepper__count::after {
+    content: " ·";
+  }
+
+  .co-stepper__now {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--co-weight-semibold);
+    text-overflow: ellipsis;
+  }
+
+  .co-stepper__track {
+    display: flex;
+    flex: 1 1 80px;
+    gap: 3px;
+    min-width: 72px;
+    max-width: 200px;
+    margin-inline-start: auto;
+  }
+
+  .co-stepper__track > i {
+    flex: 1 1 0;
+    height: var(--co-indicator);
+    border-radius: 1px;
+    background: var(--co-border-control);
+  }
+
+  .co-stepper__track > i[data-state="done"] { background: var(--co-fg-secondary); }
+  .co-stepper__track > i[data-state="current"] { background: var(--co-brand); }
+  .co-stepper__summary--blocked .co-stepper__track > i[data-state="current"] { background: var(--co-warning-fg); }
+  .co-stepper__summary--error .co-stepper__track > i[data-state="current"] { background: var(--co-danger-fg); }
+
+  @container (max-width: 640px) {
+    .co-stepper__summary {
+      display: flex;
     }
 
-    .co-stepper--horizontal .co-stepper__step:not(:last-child)::after {
-      min-width: 8px;
+    /* Fuera de la vista, no del árbol de accesibilidad. */
+    .co-stepper--horizontal {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      min-height: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 }

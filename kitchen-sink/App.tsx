@@ -1,17 +1,16 @@
-import { CubeIcon, ListBulletsIcon, MoonIcon, RowsIcon, SunIcon, SquaresFourIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { Logo } from '@ds';
-import { applyPrefs, type Density, type Prefs, type Theme, type View } from './lib/prefs';
+import { MoonIcon, RowsIcon, SunIcon } from '@phosphor-icons/react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Icon, Logo } from '@ds';
+import { VIEWS, applyPrefs, isDemo, type Density, type Prefs, type Theme, type View } from './lib/prefs';
 import { CATALOG_SECTIONS, ComponentsCatalog } from './pages/ComponentsCatalog';
 import { CONTRACT_SECTIONS, ContractPage } from './pages/ContractPage';
+import { DemoCaseConsole } from './pages/DemoCaseConsole';
+import { DemoObjectsTable } from './pages/DemoObjectsTable';
+import { DemoQuotePricing } from './pages/DemoQuotePricing';
+import { DemoShell } from './pages/demo/DemoShell';
+import { useWorkspace, type Workspace } from './pages/demo/useWorkspace';
 import { TOKENS_SECTIONS, TokensGallery } from './pages/TokensGallery';
 import { Segmented } from './ui/Segmented';
-
-const VIEWS: readonly { value: View; label: string }[] = [
-  { value: 'tokens', label: 'Tokens' },
-  { value: 'components', label: 'Componentes' },
-  { value: 'contract', label: 'Contrato @ds' },
-];
 
 function useActiveSection(ids: readonly string[]): string | undefined {
   const [active, setActive] = useState<string | undefined>(ids[0]);
@@ -38,13 +37,62 @@ function useActiveSection(ids: readonly string[]): string | undefined {
 
 export function App({ initial }: { initial: Prefs }) {
   const [prefs, setPrefs] = useState<Prefs>(initial);
+  const workspace = useWorkspace();
 
   const update = (patch: Partial<Prefs>): void => {
     const next = { ...prefs, ...patch };
     applyPrefs(next); // síncrono: los hijos leen el tema nuevo en su layout effect
     setPrefs(next);
+    if (next.view !== prefs.view) window.scrollTo({ top: 0 });
   };
 
+  return isDemo(prefs.view) ? <DemoViews prefs={prefs} onPrefs={update} workspace={workspace} /> : <Gallery prefs={prefs} onPrefs={update} />;
+}
+
+interface ViewProps {
+  prefs: Prefs;
+  onPrefs: (patch: Partial<Prefs>) => void;
+}
+
+/** Las 3 vistas críticas. Una vez visitadas siguen montadas: volver no pierde ediciones ni filtros. */
+function DemoViews({ prefs, onPrefs, workspace }: ViewProps & { workspace: Workspace }) {
+  const [visited, setVisited] = useState<readonly View[]>([prefs.view]);
+  if (!visited.includes(prefs.view)) setVisited([...visited, prefs.view]);
+
+  const openCase: Workspace['open'] = (record) => {
+    workspace.open(record);
+    onPrefs({ view: 'case' });
+  };
+  const view = (name: View, content: ReactNode, page = false) =>
+    visited.includes(name) || prefs.view === name ? (
+      <div className={page ? 'co-demo-view co-demo-view--page' : 'co-demo-view'} hidden={prefs.view !== name}>
+        {content}
+      </div>
+    ) : null;
+
+  return (
+    <DemoShell
+      prefs={prefs}
+      onPrefs={onPrefs}
+      cases={workspace.tabs.map((t) => ({ code: t.code, customer: t.customer.name }))}
+      onOpenCase={(code) => openCase({ code })}
+    >
+      {view('case', <DemoCaseConsole workspace={workspace} onBack={() => onPrefs({ view: 'objects' })} />)}
+      {view(
+        'quote',
+        <>
+          <h1 className="co-sr-only">Presupuesto</h1>
+          <DemoQuotePricing active={prefs.view === 'quote'} />
+        </>,
+        true,
+      )}
+      {view('objects', <DemoObjectsTable onOpenCase={openCase} />)}
+    </DemoShell>
+  );
+}
+
+/** Documentación viva: tokens, catálogo y contrato. */
+function Gallery({ prefs, onPrefs: update }: ViewProps) {
   const sections = prefs.view === 'tokens' ? TOKENS_SECTIONS : prefs.view === 'components' ? CATALOG_SECTIONS : CONTRACT_SECTIONS;
   const active = useActiveSection(sections.map((s) => s.id));
   const revision = `${prefs.theme}:${prefs.density}`;
@@ -77,18 +125,9 @@ export function App({ initial }: { initial: Prefs }) {
               type="button"
               className="co-ks-viewtab"
               aria-current={prefs.view === v.value ? 'page' : undefined}
-              onClick={() => {
-                update({ view: v.value });
-                window.scrollTo({ top: 0 });
-              }}
+              onClick={() => update({ view: v.value })}
             >
-              {v.value === 'tokens' ? (
-                <SquaresFourIcon size={16} aria-hidden />
-              ) : v.value === 'components' ? (
-                <CubeIcon size={16} aria-hidden />
-              ) : (
-                <ListBulletsIcon size={16} aria-hidden />
-              )}
+              <Icon name={v.icon} size={16} />
               <span>{v.label}</span>
             </button>
           ))}

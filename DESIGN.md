@@ -266,6 +266,8 @@ Reglas:
 | Controles | `sm 28px` · `md 32px` · `lg 36px` |
 | Filas de tabla | `compact 34px` · `default 40px` |
 
+Estas medidas incluyen borde y relleno: `04-base.css` fija `box-sizing: border-box` solo en elementos `.co-*`, sin tocar el ERP anfitrión.
+
 ### 8.3 Elevación en modo oscuro
 
 - Borde `1px` + bisel superior `inset 0 1px 0 oklch(1 0 0 / 0.05)` + sombra sutil.
@@ -376,7 +378,7 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 - `TopBar`: `48px`, `tone="surface"` por defecto (superficie + borde `1px`, el indicador rojo de `2px` es el único acento); `tone="inverse"` (grafito, aspecto v1) solo como prop explícita.
 - `Tabs`: `34px`, indicador rojo de `2px`, etiquetas en `nowrap` con scroll horizontal propio (nunca parten en dos líneas a `390px`).
 - `Card`: cabecera fina de `36–38px` con icono lineal de `15px`; la prop `icon` de v1 ya no pinta tesela roja.
-- `Stepper`: `26px`, nodos de `18px`, paso actual con anillo de marca de `2px`; en contenedores `< 560px` solo el paso actual lleva etiqueta.
+- `Stepper`: `26px`, nodos de `18px`, paso actual con anillo de marca de `2px`. En contenedores `≤ 640px` el horizontal se resume en `Paso 3/8 · Presupuesto` más una barra de tramos de `2px` (los nodos siguen disponibles para lectores de pantalla).
 
 ### 12.4 Datos
 
@@ -385,3 +387,32 @@ Reglas normativas de los 38 componentes de `@ds` (`src/components/`). Valores y 
 - `KeyValueList`: valores que parten por cualquier punto y badges que envuelven, para columnas de `240–272px`.
 - Importes y cifras con `formatNumber` (es-ES, millares siempre agrupados: `1.284,40 €`).
 
+---
+
+## 13. Patrones de consola (Patterns) — Fase 3
+
+Composiciones de pantalla validadas en el Kitchen Sink (`kitchen-sink/pages/Demo*.tsx`). No son componentes publicados de `@ds`: el contrato sigue en 38.
+
+### 13.1 Armazón
+
+| Pieza | Medida | Regla |
+|---|---|---|
+| Sidebar | `208px` ↔ `52px` | Botón y atajo `[` (ignorado mientras se escribe). Ítem activo: icono `duotone` + indicador de `2px`. En `≤ 900px` pasa a `Drawer` izquierdo. |
+| `WorkspaceBar` | `34px` | `<nav>` con lista de botones (`aria-current="page"`); nunca `role="tablist"`, porque cada pestaña lleva su propio botón de cierre. |
+| Cabecera de expediente | `42px`, 1 línea | Eyebrow de serie, código en `page-title`, estados y `Volver`. No repite cliente ni referencia: viven en el inspector. |
+| Inspector izquierdo | `256px` ↔ rail `40px` | Cliente, equipo, Ownership y aviso de crédito. |
+| Panel derecho | `272px` ↔ rail `40px` | Abierto en `≥ 1680px`; por debajo, rail + `Drawer`. Solo `Siguiente acción` y `Relacionados`. |
+| Contenedor | hasta `--co-container-max` | Nunca `1600px`. |
+
+### 13.2 Editor de presupuesto
+
+- Lo gobierna el ancho del **contenedor**, no el del viewport: `≥ 1040px` rejilla `minmax(680px, 1fr) 316px`; por debajo, `Pricing AI` pasa a barra resumen + `Drawer`.
+- La tabla `Partidas` muestra siempre sus 7 columnas sin scroll horizontal. En contenedores `≤ 560px` cada partida se pliega en dos líneas con las cifras etiquetadas.
+- Economía en vivo: barra de `52px` pegada (`sticky`) al pie de la tabla. El suelo de margen se comunica con icono + texto, nunca solo con color.
+- `Emitir presupuesto` es el único primario de la vista; `Aplicar precio sugerido` es secundario. Mientras el Approval Gate bloquee, el primario queda deshabilitado en neutro (§3.4).
+
+### 13.3 Vista de objetos
+
+- Object Switcher de `38px`: `Tabs` con contadores tabulares; en escritorio entra sin scroll interno, en móvil hace scroll propio.
+- Filas a `34px`, códigos en `--co-fg-link`, estados con `Badge variant="dot"`, importes en `mono` a la derecha.
+- En `≤ 640px` quedan las columnas esenciales y los filtros se pliegan tras `Filtros (N)`.

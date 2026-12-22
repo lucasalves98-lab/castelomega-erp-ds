@@ -17,7 +17,7 @@ import {
   GearSixIcon, GlobeIcon, HammerIcon, HandshakeIcon, HardHatIcon, HashIcon, HouseIcon, IdentificationCardIcon, InfoIcon,
   InstagramLogoIcon, KanbanIcon, KeyboardIcon, LightningIcon, LinkedinLogoIcon, ListBulletsIcon, ListChecksIcon, ListIcon,
   ListMagnifyingGlassIcon, LockIcon, LockOpenIcon, MagnifyingGlassIcon, MapPinIcon, MedalIcon, MinusIcon, MoonIcon, NoteIcon,
-  PackageIcon, PaperPlaneTiltIcon, PaperclipIcon, PathIcon, PencilSimpleIcon, PercentIcon, PhoneIcon, PlugIcon, PlusIcon,
+  PackageIcon, FloppyDiskIcon, PaperPlaneTiltIcon, PaperclipIcon, PathIcon, PencilSimpleIcon, PercentIcon, PhoneIcon, PlugIcon, PlusIcon,
   PrinterIcon, PulseIcon, PushPinIcon, QrCodeIcon, QuestionIcon, ReceiptIcon, RowsIcon, ScanIcon, SealCheckIcon, ShieldCheckIcon,
   ShippingContainerIcon, ShoppingCartIcon, SidebarSimpleIcon, SignOutIcon, SlidersHorizontalIcon, SortAscendingIcon,
   SortDescendingIcon, SquaresFourIcon, StackIcon, StampIcon, StarIcon, SunIcon, SwapIcon, TableIcon, TagIcon, TargetIcon,
@@ -145,6 +145,7 @@ export const V1_ICONS = {
 
 /** Semánticos ERP v2 (no existían en v1). */
 export const V2_ICONS = {
+  save: { icon: FloppyDiskIcon },
   command: { icon: CommandIcon },
   keyboard: { icon: KeyboardIcon },
   enter: { icon: ArrowElbowDownLeftIcon },

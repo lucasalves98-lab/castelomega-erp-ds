@@ -115,6 +115,12 @@
     isolation: isolate;
   }
 
+  /* Las medidas de DESIGN.md §8.2 (cabecera 36–38px, fila 34px, control 28px…)
+     incluyen borde y relleno. Solo afecta a elementos .co-*, no al anfitrión. */
+  :where([class^="co-"], [class*=" co-"], .co-table :is(th, td)) {
+    box-sizing: border-box;
+  }
+
   /* Un subárbol con su propio tema recupera su color de texto. */
   :where([data-theme]) {
     color: var(--co-fg-primary);
