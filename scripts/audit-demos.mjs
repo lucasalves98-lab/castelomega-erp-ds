@@ -178,7 +178,11 @@ export async function auditDemo(page, { view, vp, capture, deliver }) {
     const CLIENT = 'Cliente Industrial 014';
     const REF = '6SN1118-0DH21-0AA0';
     // Fuera los avisos de la prueba anterior: taparían la captura.
-    for (let toast = button('Cerrar aviso'); await toast.count(); await settle()) await toast.click();
+    const toast = page.locator('[aria-label="Cerrar aviso"]'); // Base UI lo deja fuera del árbol accesible
+    while (await toast.count()) {
+      await toast.first().click();
+      await settle(400);
+    }
     await openFrom(CLIENT);
     check(await heading(CLIENT).isVisible(), 'el cliente no abre su ficha');
     check((await page.getByRole('table', { name: 'Contactos de la empresa' }).locator('tbody tr').count()) === 3, 'la ficha no lista 3 contactos');
