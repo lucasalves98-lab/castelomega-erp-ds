@@ -1,32 +1,41 @@
-import type { CSSProperties, ImgHTMLAttributes } from 'react';
+import { useState, type CSSProperties, type ImgHTMLAttributes, type ReactEventHandler } from 'react';
+import isotipoPng from '../../../assets/logos/castelomega-isotipo.png';
+import horizontalInk from '../../../assets/logos/castelomega-logo-horizontal-ink.png';
+import horizontalWhite from '../../../assets/logos/castelomega-logo-horizontal-white.png';
+import stackedInk from '../../../assets/logos/castelomega-logo-stacked-ink.png';
+import stackedWhite from '../../../assets/logos/castelomega-logo-stacked-white.png';
 import { cx } from '../_shared/utils';
 
 export type LogoVariant = 'horizontal' | 'stacked' | 'isotipo';
-/** `white` sobre fondos oscuros · `ink` sobre papel · `auto` sigue al tema (v2). */
+/**
+ * `white`: siempre el PNG de wordmark blanco (fondos oscuros).
+ * `ink` · `auto`: siguen al tema del ancestro `[data-theme]` más cercano
+ * (tinta sobre claro, blanco sobre oscuro): un wordmark en tinta sobre grafito
+ * sería ilegible.
+ */
 export type LogoTone = 'white' | 'ink' | 'auto';
 
 export interface LogoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'height'> {
   variant?: LogoVariant | undefined;
   tone?: LogoTone | undefined;
   height?: number | undefined;
-  /** URL de un PNG oficial. Si se omite y `LOGO_SOURCES` no tiene archivo, se pinta el fallback SVG. */
+  /** URL propia: sustituye al PNG oficial. Si no carga, se pinta el respaldo SVG. */
   src?: string | undefined;
 }
 
-/**
- * Archivos oficiales (Fase 3, `assets/logos/`). Vacíos en Fases 1–2: el
- * componente usa el fallback SVG. Rellenar estas rutas conmuta a los PNG sin
- * tocar a los consumidores (CLAUDE.md §5).
- */
+/** PNG oficiales de `assets/logos/` (Vite los sirve con hash). */
 export const LOGO_SOURCES: Record<'horizontal-white' | 'horizontal-ink' | 'stacked-white' | 'stacked-ink' | 'isotipo', string> = {
-  'horizontal-white': '',
-  'horizontal-ink': '',
-  'stacked-white': '',
-  'stacked-ink': '',
-  isotipo: '',
+  'horizontal-white': horizontalWhite,
+  'horizontal-ink': horizontalInk,
+  'stacked-white': stackedWhite,
+  'stacked-ink': stackedInk,
+  isotipo: isotipoPng,
 };
 
-/** Isotipo: disco #e51b24, trazo en «C» y omega grafito #454344, con contorno blanco. */
+/** Ancho / alto de los PNG oficiales: reserva el hueco antes de que carguen. */
+const RATIO: Record<LogoVariant, number> = { horizontal: 3136 / 547, stacked: 1568 / 741, isotipo: 558 / 559 };
+
+/** Respaldo SVG del isotipo: disco #e51b24, trazo en «C» y omega grafito #454344, con contorno blanco. */
 export function Isotipo({ size, title }: { size: number; title?: string | undefined }) {
   return (
     <svg
@@ -52,38 +61,74 @@ export function Isotipo({ size, title }: { size: number; title?: string | undefi
   );
 }
 
-/** Logo · isotipo + wordmark técnico. PNG oficial si hay `src`; si no, fallback SVG fiel. */
-export function Logo({ variant = 'horizontal', tone = 'auto', height = 28, src, alt = 'CastelOmega', className, style, ...rest }: LogoProps) {
-  const key = variant === 'isotipo' ? 'isotipo' : `${variant}-${tone === 'auto' ? 'ink' : tone}`;
-  const file = src || LOGO_SOURCES[key as keyof typeof LOGO_SOURCES];
-  if (file) {
+/**
+ * Logo · PNG oficial de CastelOmega (horizontal, apilado o isotipo). El SVG
+ * solo aparece como respaldo de seguridad si el archivo no llega a cargar.
+ */
+export function Logo({ variant = 'horizontal', tone = 'auto', height = 28, src, alt = 'CastelOmega', className, style, onError, ...rest }: LogoProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const followsTheme = !src && variant !== 'isotipo' && tone !== 'white';
+  const key = variant === 'isotipo' ? variant : (`${variant}-${tone === 'white' ? 'white' : 'ink'}` as const);
+  const file = src || LOGO_SOURCES[key];
+  const classes = cx('co-logo', `co-logo--${variant}`, `co-logo--${tone}`, className);
+  const handleError: ReactEventHandler<HTMLImageElement> = (e) => {
+    setFailedSrc(file);
+    onError?.(e);
+  };
+
+  if (failedSrc === file) {
+    const mark = variant === 'stacked' ? height * 0.62 : height;
+    return (
+      <span
+        role="img"
+        aria-label={alt}
+        className={cx(classes, 'co-logo--fallback')}
+        style={{ '--co-logo-h': `${height}px`, ...style } as CSSProperties}
+        id={rest.id}
+        title={rest.title}
+      >
+        <Isotipo size={mark} />
+        {variant !== 'isotipo' && (
+          <span className="co-logo__word" aria-hidden="true">
+            Castel<b>Omega</b>
+          </span>
+        )}
+      </span>
+    );
+  }
+
+  // Con `src` propio no se conoce la proporción: el ancho lo da el archivo.
+  const box = { height, width: src ? undefined : Math.round(height * RATIO[variant]) };
+  if (!followsTheme) {
     return (
       <img
         src={file}
         alt={alt}
-        height={height}
-        className={cx('co-logo', `co-logo--${variant}`, className)}
-        style={{ height, ...style }}
+        className={classes}
+        data-co-red={variant === 'isotipo' ? 'isotipo' : undefined}
+        {...box}
+        style={{ ...box, ...style }}
+        onError={handleError}
         {...rest}
       />
     );
   }
-  const mark = variant === 'stacked' ? height * 0.62 : height;
+  // Las dos versiones van en el DOM y el CSS muestra la del tema; `lazy` evita
+  // descargar la oculta.
   return (
-    <span
-      role="img"
-      aria-label={alt}
-      className={cx('co-logo', `co-logo--${variant}`, `co-logo--${tone}`, className)}
-      style={{ '--co-logo-h': `${height}px`, ...style } as CSSProperties}
-      id={rest.id}
-      title={rest.title}
-    >
-      <Isotipo size={mark} />
-      {variant !== 'isotipo' && (
-        <span className="co-logo__word" aria-hidden="true">
-          Castel<b>Omega</b>
-        </span>
-      )}
+    <span {...rest} role="img" aria-label={alt} className={classes} style={{ ...box, ...style }}>
+      {(['ink', 'white'] as const).map((t) => (
+        <img
+          key={t}
+          src={LOGO_SOURCES[`${variant}-${t}`]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`co-logo__img co-logo__img--${t}`}
+          {...box}
+          onError={handleError}
+        />
+      ))}
     </span>
   );
 }

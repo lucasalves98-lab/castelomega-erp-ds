@@ -20,7 +20,7 @@ No se añaden dependencias fuera de esta lista sin cambiar antes este archivo.
   @layer co-tokens, co-legacy, co-base, co-components, co-utilities;
   ```
 
-- Tipografía: `@fontsource/chakra-petch`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono` (hasta Fase 3, ver §5).
+- Tipografía: `Chakra Petch` oficial en local (`assets/fonts/`, ver §5), `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`.
 - Desarrollo y verificación (solo `devDependencies`): `@vitejs/plugin-react`, `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`, `playwright` (misma versión que el Chromium del entorno; nunca `playwright install`), `@types/react`, `@types/react-dom`, `@types/node`.
 - Todas las clases con prefijo `.co-*`.
 - **Sin Tailwind. Sin resets globales agresivos** (nada de `* { all: unset }` ni normalizadores que pisen el ERP anfitrión).
@@ -65,10 +65,11 @@ El alias `@ds` expone la API pública. Las firmas de los componentes existentes 
 
 ---
 
-## 5. Estrategia de assets diferida
+## 5. Assets oficiales
 
-- **Fases 1 y 2:** tipografía vía `@fontsource/chakra-petch`; `Logo` usa un fallback SVG fiel al isotipo (`#e51b24` + omega grafito `#454344`).
-- **Fase 3:** cuando existan los archivos en `assets/logos/` y `assets/fonts/` (ver `assets/README.md`), `Logo` conmuta a los PNG oficiales y las `@font-face` a los `.woff2` locales.
+- **Tipografía:** las `@font-face` de `Chakra Petch` (`300–700`, `latin` y `latin-ext`) se declaran en `04-base.css` y sirven los `.woff2` de `assets/fonts/`. Ninguna fuente se pide a un servidor externo.
+- **Logo:** `Logo` sirve los PNG oficiales de `assets/logos/` (tinta sobre claro, blanco sobre oscuro). El SVG del isotipo queda solo como respaldo si un PNG no carga.
+- Inventario y procedencia: `assets/README.md`.
 
 ---
 

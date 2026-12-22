@@ -638,7 +638,7 @@ function Iconography() {
   return (
     <Card id="cat-iconos" icon="layout-grid" title="Iconografía y logo" eyebrow={`${v1.length} nombres v1 + ${v2.length} semánticos v2 · Phosphor`}>
       <div className="co-ks-demos">
-        <Demo label="Logo · fallback SVG (Fase 3 → PNG oficiales)" wide>
+        <Demo label="Logo · PNG oficiales (horizontal, apilado, isotipo y tono blanco)" wide>
           <div className="co-ks-row co-ks-row--logos">
             <Logo height={28} />
             <Logo variant="stacked" height={48} />

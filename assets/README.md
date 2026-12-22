@@ -1,15 +1,19 @@
 # assets/
 
-Carpeta reservada para los assets oficiales de CastelOmega. Se rellenará **antes de la Fase 3**.
+Activos oficiales de marca de CastelOmega, integrados en Fase 3. No se editan ni se recomprimen: si Marketing entrega una versión nueva, se sustituye el archivo con el mismo nombre.
 
-| Carpeta | Contenido previsto |
-|---|---|
-| `logos/` | Los 5 PNG oficiales de CastelOmega: isotipo y variantes horizontales para fondo claro y oscuro. |
-| `fonts/` | Los `.woff2` oficiales de `Chakra Petch`, pesos `300` a `700`, subconjuntos `latin` y `latin-ext`. |
+## `logos/` · PNG con transparencia
 
-## Hasta entonces (Fases 1 y 2)
+| Archivo | Tamaño | Uso |
+|---|---|---|
+| `castelomega-logo-horizontal-ink.png` | 3136×547 | Wordmark en tinta. Fondos claros (TopBar en tema claro). |
+| `castelomega-logo-horizontal-white.png` | 3136×547 | Wordmark blanco. Fondos oscuros (TopBar en tema oscuro o `tone="inverse"`). |
+| `castelomega-logo-stacked-ink.png` | 1568×741 | Apilado, fondos claros. |
+| `castelomega-logo-stacked-white.png` | 1568×741 | Apilado, fondos oscuros. |
+| `castelomega-isotipo.png` | 558×559 | Disco solo: favicon, avatar, espacios mínimos. |
 
-- Tipografía: `@fontsource/chakra-petch`.
-- Logo: fallback SVG fiel al isotipo — rojo `#e51b24` + omega grafito `#454344` — servido por el componente `Logo`.
+Los sirve el componente `Logo` (`LOGO_SOURCES` en `src/components/Logo/Logo.tsx`). Los dos horizontales son los originales de `CastelOmega/assets/Logos/` del ERP (`castelomega-erp@721c0ef`). Las variantes `ink` son derivadas (solo cambia el color del wordmark): validarlas con Marketing antes de imprimir.
 
-En Fase 3, cuando existan los archivos aquí, `Logo` conmuta a los PNG oficiales y las `@font-face` pasan a los `.woff2` locales (ver `CLAUDE.md`, «Estrategia de assets diferida»).
+## `fonts/` · Chakra Petch (`.woff2`)
+
+`chakra-petch-{latin,latin-ext}-{300,400,500,600,700}-normal.woff2` (10 archivos), declarados en `src/styles/04-base.css`. Licencia SIL Open Font License 1.1: `OFL.txt` debe acompañar siempre a los archivos.

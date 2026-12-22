@@ -46,11 +46,6 @@
     min-width: 0;
   }
 
-  .co-ks-isotipo {
-    flex: none;
-    display: block;
-  }
-
   .co-ks-topbar__name {
     font: 600 15px/20px var(--co-font-display);
     letter-spacing: 0.01em;

@@ -1,6 +1,6 @@
 import { DropIcon, PrinterIcon, WarningIcon, WrenchIcon } from '@phosphor-icons/react';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Isotipo } from '../../ui/Isotipo';
+import { Logo } from '@ds';
 import { Section } from '../../ui/Section';
 import { Verdict } from '../../ui/Verdict';
 
@@ -103,7 +103,7 @@ export function RedPolicy({ revision }: { revision: string }) {
                 <WrenchIcon size={28} />
               </span>
             ) : (
-              <Isotipo size={20} />
+              <Logo variant="isotipo" height={20} />
             )}
             <div className="co-ks-mock__titles">
               <a className={`co-ks-code ${legacy ? 'co-ks-mock__redlink' : ''}`} href="#rojo" data-co-red={legacy ? 'antipatron' : undefined}>

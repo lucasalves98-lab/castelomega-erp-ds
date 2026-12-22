@@ -1,10 +1,10 @@
 import { CubeIcon, ListBulletsIcon, MoonIcon, RowsIcon, SunIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { Logo } from '@ds';
 import { applyPrefs, type Density, type Prefs, type Theme, type View } from './lib/prefs';
 import { CATALOG_SECTIONS, ComponentsCatalog } from './pages/ComponentsCatalog';
 import { CONTRACT_SECTIONS, ContractPage } from './pages/ContractPage';
 import { TOKENS_SECTIONS, TokensGallery } from './pages/TokensGallery';
-import { Isotipo } from './ui/Isotipo';
 import { Segmented } from './ui/Segmented';
 
 const VIEWS: readonly { value: View; label: string }[] = [
@@ -65,7 +65,7 @@ export function App({ initial }: { initial: Prefs }) {
     <div className="co-ks-app">
       <header className="co-ks-topbar">
         <div className="co-ks-topbar__brand">
-          <Isotipo size={24} />
+          <Logo variant="isotipo" height={24} />
           <span className="co-ks-topbar__name">CastelOmega</span>
           <span className="co-ks-topbar__product">DS v2 · Kitchen Sink</span>
         </div>

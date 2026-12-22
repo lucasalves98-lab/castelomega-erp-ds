@@ -4,11 +4,8 @@
  */
 @layer co-tokens, co-legacy, co-base, co-components, co-utilities;
 
-/* Tipografía (Fases 1–2 vía Fontsource; Fase 3 → .woff2 locales en assets/fonts) */
-@import "@fontsource/chakra-petch/400.css";
-@import "@fontsource/chakra-petch/500.css";
-@import "@fontsource/chakra-petch/600.css";
-@import "@fontsource/chakra-petch/700.css";
+/* Inter y JetBrains Mono vía Fontsource; Chakra Petch se declara en 04-base.css
+   desde los .woff2 oficiales de assets/fonts. */
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
 
